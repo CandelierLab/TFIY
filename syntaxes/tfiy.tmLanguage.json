@@ -1,0 +1,104 @@
+{
+  "scopeName": "text.tfiy",
+  "patterns": [
+    { "include": "#comment" },
+    {
+      "match": "^(##)(?:\\s+(.*?))?(?:\\s+(\\{[^{}]*\\}))?\\s*$",
+      "name": "markup.heading.slide.tfiy",
+      "captures": {
+        "1": { "name": "punctuation.definition.heading.tfiy" },
+        "2": { "patterns": [{ "include": "#inline" }] },
+        "3": { "patterns": [{ "include": "#attributes" }] }
+      }
+    },
+    {
+      "match": "^(#)(?:\\s+(.*))?$",
+      "name": "markup.heading.section.tfiy",
+      "captures": { "1": { "name": "punctuation.definition.heading.tfiy" } }
+    },
+    {
+      "match": "^(\\|\\|\\|)\\s*([^\\s{]*)",
+      "captures": { "1": { "name": "keyword.control.column.tfiy" }, "2": { "name": "constant.numeric.width.tfiy" } }
+    },
+    { "match": "^(?i:note):", "name": "keyword.control.note.tfiy" },
+    {
+      "match": "^(title|format)\\s*(:)",
+      "captures": { "1": { "name": "keyword.other.setting.tfiy" }, "2": { "name": "punctuation.separator.tfiy" } }
+    },
+    {
+      "begin": "^\\s*(\\$\\$)",
+      "end": "(\\$\\$)|^\\s*$",
+      "beginCaptures": { "1": { "name": "punctuation.definition.math.tfiy" } },
+      "endCaptures": { "1": { "name": "punctuation.definition.math.tfiy" } },
+      "contentName": "markup.math.block.tfiy",
+      "patterns": [{ "include": "#comment" }, { "include": "#tex" }]
+    },
+    { "match": "^\\s*(-|\\d+\\.)(?=\\s)", "captures": { "1": { "name": "punctuation.definition.list.begin.tfiy" } } },
+    { "include": "#inline" }
+  ],
+  "repository": {
+    "comment": { "match": "^\\s*%.*$", "name": "comment.line.percentage.tfiy" },
+    "tex": {
+      "patterns": [
+        { "match": "\\\\(?:[A-Za-z]+|.)", "name": "support.function.tex.tfiy" },
+        { "match": "[_^&]", "name": "keyword.operator.tex.tfiy" },
+        { "match": "\\d+(?:\\.\\d+)?", "name": "constant.numeric.tex.tfiy" }
+      ]
+    },
+    "attributes": {
+      "match": "\\{[^{}]*\\}",
+      "name": "meta.attributes.tfiy",
+      "captures": {
+        "0": {
+          "patterns": [
+            {
+              "match": "([A-Za-z]+)(=)([^\\s{}]+)",
+              "captures": {
+                "1": { "name": "entity.other.attribute-name.tfiy" },
+                "2": { "name": "punctuation.separator.tfiy" },
+                "3": { "name": "constant.numeric.tfiy" }
+              }
+            },
+            { "match": "\\+?[A-Za-z]+|\\+", "name": "entity.other.attribute-name.tfiy" }
+          ]
+        }
+      }
+    },
+    "inline": {
+      "patterns": [
+        { "match": "\\\\\\\\", "name": "constant.character.escape.line-break.tfiy" },
+        { "match": "\\\\[\\\\`*$^~{}\\[\\]()#%|<>&!-]", "name": "constant.character.escape.tfiy" },
+        { "match": "`[^`]+`", "name": "markup.inline.raw.tfiy" },
+        {
+          "match": "(\\$)((?=\\S)(?:\\\\.|[^$\\\\])*?(?<=\\S))(\\$)(?!\\d)",
+          "captures": {
+            "1": { "name": "punctuation.definition.math.tfiy" },
+            "2": { "name": "markup.math.inline.tfiy", "patterns": [{ "include": "#tex" }] },
+            "3": { "name": "punctuation.definition.math.tfiy" }
+          }
+        },
+        {
+          "match": "(!\\[)([^\\]]*)(\\]\\()([^)]*)(\\))",
+          "captures": {
+            "1": { "name": "punctuation.definition.image.tfiy" },
+            "2": { "name": "string.other.link.title.tfiy" },
+            "3": { "name": "punctuation.definition.image.tfiy" },
+            "4": { "name": "markup.underline.link.image.tfiy" },
+            "5": { "name": "punctuation.definition.image.tfiy" }
+          }
+        },
+        {
+          "match": "(\\[)([^\\[\\]]*)(\\]\\()([^()\\s]*)(\\))",
+          "captures": {
+            "2": { "name": "string.other.link.title.tfiy" },
+            "4": { "name": "markup.underline.link.tfiy" }
+          }
+        },
+        { "match": "\\*\\*(?=\\S).+?(?<=\\S)\\*\\*", "name": "markup.bold.tfiy" },
+        { "match": "\\*(?=[^\\s*])[^*]+(?<=\\S)\\*", "name": "markup.italic.tfiy" },
+        { "match": "</?[A-Za-z][\\w-]*(?:\\s+[^<>]*)?/?>", "name": "entity.name.tag.tfiy" },
+        { "match": "(?:(?<=^|\\s)|(?<=\\]))\\{[^{}]*\\}", "captures": { "0": { "patterns": [{ "include": "#attributes" }] } } }
+      ]
+    }
+  }
+}

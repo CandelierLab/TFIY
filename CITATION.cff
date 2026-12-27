@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: If you use The Floor Is Yours for a talk or a publication, please cite it as below.
+type: software
+title: The Floor Is Yours (TFIY)
+abstract: "Scientific presentations: a text file, a live preview, and a single .html to project."
+authors:
+  - family-names: Candelier
+    given-names: Raphaël
+version: 0.1.0
+license: Apache-2.0

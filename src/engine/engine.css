@@ -1,0 +1,149 @@
+@import 'katex/dist/katex.min.css';
+@import './inter.css';
+
+/* A slide is laid out at a fixed size (see `sizes` in core/model.ts), then scaled as a whole. */
+.slide {
+  --accent: #0b5fd9;
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 44px 64px;
+  overflow: hidden;
+  background: #fff;
+  color: #1b2230;
+  font: 400 30px/1.4 'Inter Variable', system-ui, sans-serif;
+  text-align: left;
+}
+.slide.dark {
+  --accent: #7db3ff;
+  background: #14181f;
+  color: #f2f4f8;
+}
+.slide h2,
+.slide h3,
+.slide p,
+.slide ul,
+.slide ol {
+  margin: 0;
+}
+.slide h2 {
+  font-size: 52px;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.slide h3 {
+  font-size: 1.2em;
+  font-weight: 600;
+}
+.slide ul,
+.slide ol {
+  padding-left: 1.2em;
+}
+.slide li + li,
+.slide li > ul,
+.slide li > ol {
+  margin-top: 0.25em;
+}
+.slide a {
+  color: var(--accent);
+}
+.slide code {
+  font: 0.88em ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+}
+.slide sup,
+.slide sub {
+  line-height: 0;
+}
+
+.slide .body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.slide .group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.slide .columns {
+  --gap: 48px;
+  display: flex;
+  gap: var(--gap);
+}
+.slide .columns:only-child {
+  flex: 1;
+  min-height: 0;
+}
+.slide .column {
+  flex: 0 0 calc(var(--share) * 100% - var(--gap) * (1 - var(--share)));
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+/* Only pictures: centered in the available height. */
+.slide .column:not(:has(p, h3, ul, ol, .math, .html)),
+.slide .body:not(:has(p, h3, ul, ol, .math, .html, .columns)) {
+  justify-content: safe center;
+}
+
+.slide .pictures {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+}
+.slide .pictures img {
+  display: block;
+  flex: none;
+}
+.slide .math .katex-display {
+  margin: 0;
+}
+.slide .katex {
+  font-size: 1.12em;
+}
+
+/* Placed by hand, in % of the slide. */
+.slide .free {
+  position: absolute;
+  z-index: 1;
+}
+
+.slide .missing,
+.slide .wrong {
+  color: #c4320a;
+}
+.slide .missing {
+  box-sizing: border-box;
+  padding: 24px;
+  border: 3px dashed currentColor;
+}
+.slide.dark .missing,
+.slide.dark .wrong {
+  color: #ff9b7a;
+}
+
+/* Click steps. */
+.slide .step.fade,
+.slide .step.zoom {
+  transition: opacity 0.4s, transform 0.4s;
+}
+.slide .step.waiting {
+  visibility: hidden;
+  opacity: 0;
+}
+.slide .step.zoom.waiting {
+  transform: scale(0.7);
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide .step {
+    transition: none !important;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "description": "Scientific presentations: a text file, a live preview, and a single .html to project.",
+  "command.preview": "Open Preview",
+  "command.browser": "Open in Browser",
+  "config.language": "Language of the TFIY interface."
+}

@@ -1,0 +1,66 @@
+% A line that starts with % is a comment: it never shows.
+title: Solving mazes together
+
+# Introduction
+
+## Solving mazes together
+
+{size=L}
+Many simple agents, **one solution**
+
+A first presentation with TFIY!
+Each line here is a line on the slide.
+
+note: Welcome everybody.
+These notes stay out of the slide.
+
+## Very large maze {dark}
+
+![](maze.svg)
+
+# Model
+
+## Velocity rule
+
+||| 1/2
+
+Probability to move
+$$ p_i = \frac{n_i}{n_i + \eta} $$
+
+where:
+- $n_i$ : local density
+- $\eta$ : *kinetic parameter*
+
+||| 1/2
+
+![](velocity_rule.svg) {w=90 +fade}
+
+|||
+
+note: Same form as Michaelis–Menten.
+
+## From agents to density
+
+Change in local density at square $i$:
+$$
+\Delta_t n_i^t = -\Delta_x \left( n_i^t \cdot p_i^t \right)
+$$
+
+In the continuous limit: {+}
+$$ \frac{\partial \rho}{\partial t} = -\frac{\partial f(\rho)}{\partial x} $$ {+}
+
+- a [conservation law]{blue}, like the inviscid Burgers equation {+}
+- its flux is $f(\rho) = \rho^2 / (\rho + \eta)$ {+}
+
+# Results
+
+## Placed by hand
+
+Without `at`, the placement is automatic.
+With `at`, it is in % of the slide.
+
+![](velocity_rule.svg) {at=52,22 w=42}
+
+{at=8,62}
+**Free text**
+placed at 8 %, 62 %

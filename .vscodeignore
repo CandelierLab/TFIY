@@ -1,0 +1,9 @@
+**
+!package.json
+!LICENSE
+!NOTICE
+!README.md
+!package.nls*.json
+!language-configuration.json
+!syntaxes/**
+!dist/**

@@ -1,0 +1,124 @@
+{
+  "name": "tfiy",
+  "displayName": "The Floor Is Yours (TFIY)",
+  "description": "%description%",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "publisher": "tfiy",
+  "private": true,
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "type": "module",
+  "main": "./dist/extension.cjs",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": false
+  },
+  "scripts": {
+    "check": "tsc",
+    "build": "tsc && node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "test": "node --test \"test/*.test.ts\""
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "tfiy",
+        "aliases": [
+          "TFIY slides"
+        ],
+        "extensions": [
+          ".slides"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "tfiy",
+        "scopeName": "text.tfiy",
+        "path": "./syntaxes/tfiy.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "tfiy.preview",
+        "title": "%command.preview%",
+        "category": "TFIY",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "tfiy.browser",
+        "title": "%command.browser%",
+        "category": "TFIY",
+        "icon": "$(globe)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "tfiy.preview",
+          "when": "editorLangId == tfiy",
+          "group": "navigation@1"
+        },
+        {
+          "command": "tfiy.browser",
+          "when": "editorLangId == tfiy || activeWebviewPanelId == 'tfiy.preview'",
+          "group": "navigation@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "tfiy.preview",
+          "when": "editorLangId == tfiy"
+        },
+        {
+          "command": "tfiy.browser",
+          "when": "editorLangId == tfiy || activeWebviewPanelId == 'tfiy.preview'"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "The Floor Is Yours",
+      "properties": {
+        "tfiy.language": {
+          "type": "string",
+          "enum": [
+            "en",
+            "fr"
+          ],
+          "enumItemLabels": [
+            "English",
+            "Français"
+          ],
+          "default": "en",
+          "description": "%config.language%"
+        }
+      }
+    },
+    "configurationDefaults": {
+      "[tfiy]": {
+        "editor.wordWrap": "on",
+        "editor.quickSuggestions": {
+          "other": "off",
+          "comments": "off",
+          "strings": "off"
+        }
+      }
+    }
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "6.0.1",
+    "@types/node": "24.19.5",
+    "@types/vscode": "1.100.0",
+    "esbuild": "0.28.2",
+    "katex": "0.19.4",
+    "typescript": "7.1.2"
+  }
+}

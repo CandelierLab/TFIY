@@ -1,0 +1,6 @@
+{
+  "description": "Présentations scientifiques : un fichier texte, un aperçu immédiat et un seul .html à projeter.",
+  "command.preview": "Ouvrir l'aperçu",
+  "command.browser": "Ouvrir dans le navigateur",
+  "config.language": "Langue de l'interface de TFIY."
+}
