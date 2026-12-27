@@ -1,6 +1,6 @@
 import katex from 'katex';
 import { escapeHtml, inline, type InlineContext } from './inline.ts';
-import type { Attrs, Columns, Deck, Group, Issue, ListItem, Part, Slide } from './model.ts';
+import type { Attrs, Columns, Deck, Group, Issue, ListItem, Part, PicturesPart, Slide } from './model.ts';
 
 /** Where a file named in the source really is, or what is wrong with it. */
 export type Media = { url: string; ratio?: number; issue?: Issue['code'] } | { url?: undefined; issue: Issue['code'] };
@@ -9,11 +9,15 @@ export type FindMedia = (name: string) => Media;
 /** One HTML string per slide, and the problems found on the way. */
 export function render(deck: Deck, find: FindMedia): { slides: string[]; issues: Issue[] } {
   const issues: Issue[] = [];
-  const slides = deck.slides.map((slide) => renderSlide(slide, find, (issue) => issues.push(issue)));
+  let number = 0;
+  const slides = deck.slides.map((slide) => {
+    if (!slide.attrs.hide) number++;
+    return renderSlide(slide, deck.numbers && !slide.attrs.hide ? number : 0, find, (issue) => issues.push(issue));
+  });
   return { slides, issues };
 }
 
-function renderSlide(slide: Slide, find: FindMedia, report: (issue: Issue) => void): string {
+function renderSlide(slide: Slide, number: number, find: FindMedia, report: (issue: Issue) => void): string {
   const context = (line: number): InlineContext => ({
     math: (tex, display) => {
       const { html, error } = math(tex, display);
@@ -38,6 +42,21 @@ function renderSlide(slide: Slide, find: FindMedia, report: (issue: Issue) => vo
     return html + (first.ordered ? '</ol>' : '</ul>');
   };
 
+  const pictures = ({ pictures: all, line }: PicturesPart): string => {
+    const share = 100 / all.length;
+    const html = all.map((picture, k) => {
+      const media = find(picture.src);
+      if (media.issue) report({ code: media.issue, line, mark: picture.src, detail: picture.src });
+      const { w, at } = picture.attrs;
+      const width = w ?? (at ? 50 : share);
+      const place = ` data-pic="${k}"`;
+      if (media.url === undefined) return `<span${attributes(picture.attrs, line, 'missing')}${place}>${escapeHtml(picture.src || '?')}</span>`;
+      const data = ` data-w="${width}"${w === undefined ? '' : ' data-fixed'}${media.ratio ? ` data-ratio="${media.ratio}"` : ''}`;
+      return `<img${attributes({ ...picture.attrs, w: undefined }, line)}${place}${data} src="${escapeHtml(media.url)}" alt="${escapeHtml(picture.alt)}">`;
+    });
+    return `<div class="pictures${all.every((picture) => picture.attrs.at) ? ' away' : ''}">${html.join('')}</div>`;
+  };
+
   const part = (p: Part): string => {
     switch (p.kind) {
       case 'text': {
@@ -50,23 +69,13 @@ function renderSlide(slide: Slide, find: FindMedia, report: (issue: Issue) => vo
         return `<div${attributes(p.attrs, p.line, 'math')}>${context(p.line).math(p.tex, true)}</div>`;
       case 'html':
         return `<div${attributes({}, p.line, 'html')}>${p.html}</div>`;
-      case 'pictures': {
-        const share = 100 / p.pictures.length;
-        const html = p.pictures.map((picture) => {
-          const media = find(picture.src);
-          if (media.issue) report({ code: media.issue, line: p.line, mark: picture.src, detail: picture.src });
-          const { w, at } = picture.attrs;
-          const width = w ?? (at ? 50 : share);
-          if (media.url === undefined) return `<span${attributes(picture.attrs, p.line, 'missing')}>${escapeHtml(picture.src || '?')}</span>`;
-          const data = ` data-w="${width}"${w === undefined ? '' : ' data-fixed'}${media.ratio ? ` data-ratio="${media.ratio}"` : ''}`;
-          return `<img${attributes({ ...picture.attrs, w: undefined }, p.line)}${data} src="${escapeHtml(media.url)}" alt="${escapeHtml(picture.alt)}">`;
-        });
-        return `<div class="pictures">${html.join('')}</div>`;
-      }
+      case 'pictures':
+        return pictures(p);
     }
   };
 
-  const group = (g: Group) => `<div${attributes(g.attrs, g.line, 'group')}>${g.parts.map(part).join('')}</div>`;
+  const group = (g: Group) =>
+    `<div${attributes(g.attrs, g.line, g.parts.length && g.parts.every(isAway) && !g.attrs.at ? 'group away' : 'group')}>${g.parts.map(part).join('')}</div>`;
   const columns = (c: Columns) =>
     `<div class="columns">${c.columns
       .map((one) => `<div${attributes(one.attrs, one.line, 'column', `--share:${+one.width.toFixed(4)}`)}>${one.groups.map(group).join('')}</div>`)
@@ -74,8 +83,11 @@ function renderSlide(slide: Slide, find: FindMedia, report: (issue: Issue) => vo
 
   const title = slide.title ? `<h2 data-line="${slide.line}">${inline(slide.title, context(slide.line))}</h2>` : '';
   const body = slide.blocks.map((block) => (block.kind === 'group' ? group(block) : columns(block))).join('');
-  return `<section class="slide${slide.attrs.dark ? ' dark' : ''}" data-line="${slide.line}">${title}<div class="body">${body}</div></section>`;
+  return `<section class="slide${slide.attrs.dark ? ' dark' : ''}" data-line="${slide.line}"${number ? ` data-number="${number}"` : ''}>${title}<div class="body">${body}</div></section>`;
 }
+
+/** Placed by hand: it leaves no room behind it. */
+const isAway = (p: Part): boolean => (p.kind === 'pictures' ? p.pictures.every((one) => one.attrs.at) : (p.kind === 'text' || p.kind === 'math') && !!p.attrs.at);
 
 function attributes(attrs: Attrs, line: number, name = '', style = ''): string {
   const classes = [name, attrs.at && 'free', attrs.step && `step ${attrs.step}`].filter(Boolean).join(' ');

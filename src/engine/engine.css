@@ -130,6 +130,21 @@
   color: #ff9b7a;
 }
 
+/* Nothing is left in the flow: no empty room either. */
+.slide .away {
+  display: contents;
+}
+
+.slide[data-number]::after {
+  content: attr(data-number);
+  position: absolute;
+  right: 28px;
+  bottom: 18px;
+  font-size: 20px;
+  line-height: 1;
+  opacity: 0.55;
+}
+
 /* Click steps. */
 .slide .step.fade,
 .slide .step.zoom {

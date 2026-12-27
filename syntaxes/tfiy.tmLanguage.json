@@ -22,7 +22,7 @@
     },
     { "match": "^(?i:note):", "name": "keyword.control.note.tfiy" },
     {
-      "match": "^(title|format)\\s*(:)",
+      "match": "^(title|format|numbers)\\s*(:)",
       "captures": { "1": { "name": "keyword.other.setting.tfiy" }, "2": { "name": "punctuation.separator.tfiy" } }
     },
     {

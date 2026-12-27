@@ -13,9 +13,11 @@ export interface Attrs {
   /** Appears on click, with this effect. */
   step?: Step;
   dark?: boolean;
+  /** The slide stays in the text, but is not projected. */
+  hide?: boolean;
 }
 
-interface Span {
+export interface Span {
   line: number;
   end: number;
 }
@@ -86,7 +88,11 @@ export interface Slide extends Span {
   title: string;
   attrs: Attrs;
   blocks: (Group | Columns)[];
-  notes: string[];
+  notes: Note[];
+}
+
+export interface Note extends Span {
+  text: string;
 }
 
 export interface Section {
@@ -105,6 +111,7 @@ export type IssueCode =
   | 'math'
   | 'setting'
   | 'format'
+  | 'numbers'
   | 'soon'
   | 'file-missing'
   | 'file-twice'
@@ -124,8 +131,12 @@ export interface Issue {
 export type Format = '16:9' | '4:3';
 
 export interface Deck {
+  /** The settings as they are written. */
+  settings: Record<string, string>;
   title: string;
   format: Format;
+  /** Slide numbers are shown. */
+  numbers: boolean;
   sections: Section[];
   slides: Slide[];
   issues: Issue[];
@@ -141,3 +152,6 @@ export function slideAt(deck: Deck, line: number): number {
   const next = deck.slides.findIndex((slide) => slide.line > line);
   return Math.max(0, (next < 0 ? deck.slides.length : next) - 1);
 }
+
+/** Index of the section that this line belongs to, or -1 before the first one. */
+export const sectionAt = (deck: Deck, line: number): number => deck.sections.findLastIndex((section) => section.line <= line);

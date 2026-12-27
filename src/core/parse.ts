@@ -1,23 +1,28 @@
 import type { Attrs, Column, Columns, Deck, Group, Issue, IssueCode, ListItem, Part, Picture, Slide } from './model.ts';
 
-const comment = /^\s*%/;
-const blank = /^\s*$/;
-const heading = /^(#{1,2})(?:\s+(.*))?$/;
-const bars = /^\|\|\|\s*(.*)$/;
+export const comment = /^\s*%/;
+export const blank = /^\s*$/;
+export const heading = /^(#{1,2})(?:\s+(.*))?$/;
+export const bars = /^\|\|\|\s*(.*)$/;
 const note = /^note:\s?(.*)$/i;
 const setting = /^([a-z][\w-]*)\s*:\s*(.*)$/i;
-const item = /^(\s*)(?:-|(\d+)\.)\s+(.*)$/;
-const trailing = /(?:^|\s)\{([^{}]*)\}\s*$/;
+export const item = /^(\s*)(?:-|(\d+)\.)\s+(.*)$/;
+/** Attributes at the end of a line. */
+export const trailing = /(?:^|\s)\{([^{}]*)\}\s*$/;
 const pictures = /^\s*(?:!\[[^\]]*\]\([^)]*\)\s*(?:\{[^{}]*\}\s*)?)+$/;
-const picture = /!\[([^\]]*)\]\(([^)]*)\)\s*(?:\{([^{}]*)\})?/g;
+export const picture = /!\[([^\]]*)\]\(([^)]*)\)\s*(?:\{([^{}]*)\})?/g;
 const htmlBlock = /^\s*<(?:!--|\/?(?:address|article|aside|audio|blockquote|canvas|center|details|div|dl|fieldset|figure|footer|form|h[1-6]|header|hr|iframe|main|nav|object|ol|p|picture|pre|script|section|style|svg|table|ul|video)\b)/i;
 const videos = /\.(mp4|webm|mov|m4v|ogv)$/i;
-const namedSizes: Record<string, number> = { XS: 0.65, S: 0.8, M: 1, L: 1.25, XL: 1.6 };
+/** Attributes alone on their line: they are those of the group. */
+export const alone = /^\s*\{([^{}]*)\}\s*$/;
+export const namedSizes: Record<string, number> = { XS: 0.65, S: 0.8, M: 1, L: 1.25, XL: 1.6 };
+
+export const linesOf = (text: string): string[] => text.replace(/^\uFEFF/, '').split(/\r\n|\r|\n/);
 
 /** Reads the source text. Never throws: what is wrong is listed in `issues`. */
 export function parse(text: string): Deck {
-  const lines = text.replace(/^\uFEFF/, '').split(/\r\n|\r|\n/);
-  const deck: Deck = { title: '', format: '16:9', sections: [], slides: [], issues: [] };
+  const lines = linesOf(text);
+  const deck: Deck = { settings: {}, title: '', format: '16:9', numbers: true, sections: [], slides: [], issues: [] };
   const report = (code: IssueCode, line: number, mark?: string, detail?: string) => {
     const issue: Issue = { code, line };
     if (mark) issue.mark = mark;
@@ -79,7 +84,8 @@ export function parse(text: string): Deck {
       group = undefined;
       const [width, attrs] = split(bar[1]!, i);
       if (!width) {
-        if (!columns) report('columns', i);
+        if (columns) columns.columns.at(-1)!.end = i - 1;
+        else report('columns', i);
         columns = undefined;
         continue;
       }
@@ -87,20 +93,21 @@ export function parse(text: string): Deck {
         columns = { kind: 'columns', line: i, end: i, columns: [] };
         (slide ?? openSlide(i, '', {})).blocks.push(columns);
       }
-      columns.columns.push({ line: i, end: i, width: readWidth(width, i, report), attrs, groups: [] });
+      columns.columns.push({ line: i, end: -1, width: readWidth(width, i, report), attrs, groups: [] });
       continue;
     }
 
     const noted = note.exec(line);
     if (noted) {
       group = undefined;
+      const start = i;
       const text = [noted[1]!];
       while (i + 1 < lines.length && !isBreak(lines[i + 1]!)) if (!comment.test(lines[++i]!)) text.push(lines[i]!);
-      (slide ?? openSlide(i, '', {})).notes.push(text.join('\n').trim());
+      (slide ?? openSlide(i, '', {})).notes.push({ line: start, end: i, text: text.join('\n').trim() });
       continue;
     }
 
-    if (!group && htmlBlock.test(line)) {
+    if (!group?.parts.length && htmlBlock.test(line)) {
       const start = i;
       const html = [line];
       while (i + 1 < lines.length && !blank.test(lines[i + 1]!) && !heading.test(lines[i + 1]!)) if (!comment.test(lines[++i]!)) html.push(lines[i]!);
@@ -108,9 +115,11 @@ export function parse(text: string): Deck {
       continue;
     }
 
-    const alone = /^\s*\{([^{}]*)\}\s*$/.exec(line);
-    if (alone) {
-      Object.assign(openGroup(i).attrs, readAttrs(alone[1]!, i, report));
+    const shared = alone.exec(line);
+    if (shared) {
+      const target = openGroup(i);
+      Object.assign(target.attrs, readAttrs(shared[1]!, i, report));
+      target.end = i;
       continue;
     }
 
@@ -177,19 +186,29 @@ type Report = (code: IssueCode, line: number, mark?: string, detail?: string) =>
 
 const isBreak = (line: string) => blank.test(line) || heading.test(line) || bars.test(line) || note.test(line);
 
-/** `name: value` lines at the top of the file. Returns the first line after them. */
+/** A `name: value` line, at the top of the file. */
+export const readSetting = (line: string): [name: string, value: string] | undefined => {
+  const found = note.test(line) ? null : setting.exec(line);
+  return found ? [found[1]!, found[2]!.trim()] : undefined;
+};
+
+/** Reads the settings. Returns the first line after them. */
 function readSettings(lines: string[], deck: Deck, report: Report): number {
   let i = 0;
   for (; i < lines.length; i++) {
     const line = lines[i]!;
     if (blank.test(line) || comment.test(line)) continue;
-    const found = setting.exec(line);
-    if (!found || note.test(line)) break;
-    const [, name, value] = found;
-    if (name === 'title') deck.title = value!.trim();
+    const found = readSetting(line);
+    if (!found) break;
+    const [name, value] = found;
+    deck.settings[name] = value;
+    if (name === 'title') deck.title = value;
     else if (name === 'format') {
       if (value === '16:9' || value === '4:3') deck.format = value;
       else report('format', i, value);
+    } else if (name === 'numbers') {
+      if (value === 'on' || value === 'off') deck.numbers = value === 'on';
+      else report('numbers', i, value);
     } else report('setting', i, name, name);
   }
   return i;
@@ -205,6 +224,7 @@ function readAttrs(source: string, line: number, report: Report): Attrs {
     else if (token === '+fade') attrs.step = 'fade';
     else if (token === '+zoom') attrs.step = 'zoom';
     else if (token === 'dark') attrs.dark = true;
+    else if (token === 'hide') attrs.hide = true;
     else if (name === 'w' && number > 0) attrs.w = number;
     else if (name === 'at' && point) attrs.at = [Number(point[1]), Number(point[2])];
     else if (name === 'size' && number > 0) attrs.size = number;
@@ -269,7 +289,7 @@ function close(deck: Deck, last: number, report: Report): void {
       if (block.kind !== 'columns') continue;
       const { columns } = block;
       columns.forEach((column: Column, k) => {
-        column.end = columns[k + 1] ? columns[k + 1]!.line - 1 : (column.groups.at(-1)?.end ?? column.line);
+        if (column.end < 0) column.end = columns[k + 1] ? columns[k + 1]!.line - 1 : slide.end;
       });
       block.end = columns.at(-1)!.end;
       if (columns.reduce((sum, column) => sum + column.width, 0) > 1.01) report('widths', block.line);
