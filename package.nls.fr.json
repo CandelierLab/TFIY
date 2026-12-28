@@ -2,5 +2,18 @@
   "description": "Présentations scientifiques : un fichier texte, un aperçu immédiat et un seul .html à projeter.",
   "command.preview": "Ouvrir l'aperçu",
   "command.browser": "Ouvrir dans le navigateur",
-  "config.language": "Langue de l'interface de TFIY."
+  "config.language": "Langue de l'interface de TFIY.",
+  "config.folder": "Dossier qui contient vos présentations, une par sous-dossier. La bibliothèque en fait la liste.",
+  "command.syntax": "La syntaxe en une page",
+  "command.settings": "Réglages de TFIY",
+  "config.language.auto": "Comme VS Code",
+  "config.theme": "Thème des nouvelles présentations. Chacune peut ensuite en changer.",
+  "config.format": "Format des nouvelles présentations. Chacune peut ensuite en changer.",
+  "theme.white": "Blanc",
+  "theme.black": "Noir",
+  "theme.light": "Clair",
+  "theme.dark": "Sombre",
+  "command.slide": "Touches sur la diapo",
+  "command.bold": "Gras",
+  "command.italic": "Italique"
 }

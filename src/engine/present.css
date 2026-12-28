@@ -1,0 +1,319 @@
+/* The generated page: around the slides. */
+@import './engine.css';
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+body {
+  cursor: none;
+  font: 15px/1.4 'Inter Variable', system-ui, sans-serif;
+}
+body.mouse,
+body.speaker,
+.over {
+  cursor: default;
+}
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(var(--scale, 1));
+}
+/* A picture can hold parts that say they are visible: the opacity hides them too. */
+.stage > .off,
+.black body > .stage {
+  visibility: hidden;
+  opacity: 0;
+}
+.black body {
+  background: #000 !important;
+}
+button {
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  color: #f2f4f8;
+  background: #ffffff1f;
+  font: inherit;
+  cursor: pointer;
+}
+button:hover {
+  background: #ffffff33;
+}
+
+/* ---------------------------------------------------------------- buttons that come with the mouse, number typed */
+
+.bar {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 10px;
+  background: #14181fd9;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s, visibility 0.2s;
+}
+.mouse:not(:has(.over)) .bar {
+  opacity: 1;
+  visibility: visible;
+}
+:fullscreen .bar {
+  display: none;
+}
+.typed {
+  position: fixed;
+  z-index: 5;
+  right: 24px;
+  bottom: 24px;
+  padding: 6px 18px;
+  border-radius: 10px;
+  color: #f2f4f8;
+  background: #14181fe6;
+  font-size: 32px;
+}
+.typed[hidden] {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- overview, help */
+
+.over {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  overflow-y: auto;
+  color: #f2f4f8;
+  background: #14181f;
+}
+.overview {
+  padding: 24px 32px 48px;
+}
+.over > h2 {
+  margin: 28px 0 12px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.grid button {
+  position: relative;
+  height: auto;
+  padding: 0;
+  border-radius: 4px;
+  background: none;
+  outline: 0 solid #7db3ff;
+  outline-offset: 3px;
+}
+.grid button:hover {
+  outline-width: 1px;
+}
+.grid button[aria-current='true'] {
+  outline: 1px solid #f2f4f8;
+}
+.grid button:focus {
+  outline: 3px solid #7db3ff;
+}
+.grid button > span {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 0 7px;
+  border-radius: 4px 0 0;
+  background: #14181fcc;
+  font-size: 13px;
+}
+.small {
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+}
+.help {
+  display: grid;
+  place-items: center;
+}
+.help dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 12px 28px;
+  margin: 0;
+  font-size: 20px;
+}
+.help dt {
+  justify-self: end;
+  padding: 0 10px;
+  border-radius: 5px;
+  background: #ffffff24;
+}
+.help dd {
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------- the speaker */
+
+.speaker {
+  box-sizing: border-box;
+  display: grid;
+  grid-template: auto minmax(0, 3fr) minmax(0, 2fr) / 100%;
+  gap: 14px;
+  padding: 14px 18px;
+  color: #f2f4f8;
+  background: #14181f;
+}
+.speaker header,
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.speaker .grow {
+  flex: 1;
+}
+.speaker .place,
+.speaker .hour {
+  padding: 0 8px;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.speaker .time {
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.speaker button[aria-pressed='true'] {
+  color: #14181f;
+  background: #ffc766;
+}
+.speaker aside > h2,
+.tools > h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: #a9b3c3;
+}
+.speaker main {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
+  gap: 18px;
+}
+.speaker aside {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.now,
+.next {
+  position: relative;
+  overflow: hidden;
+  background: #0a0d12;
+}
+.next {
+  flex: 1;
+}
+.next.none .stage {
+  display: none;
+}
+.now.dark {
+  outline: 3px solid #ffc766;
+}
+.now.dark .stage {
+  opacity: 0.25;
+}
+.speaker footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+.tools > h2 {
+  flex: 1;
+}
+.notes {
+  flex: 1;
+  overflow-y: auto;
+  line-height: 1.45;
+}
+.notes p,
+.notes ul,
+.notes ol {
+  margin: 0;
+}
+.notes .group + .group {
+  margin-top: 0.7em;
+}
+
+/* ---------------------------------------------------------------- PDF */
+
+.pages {
+  display: none;
+}
+.printing .pages {
+  display: block;
+}
+.printing body > :not(.pages) {
+  display: none;
+}
+.printing,
+.printing body {
+  height: auto;
+  overflow: visible;
+  background: none !important;
+}
+.page {
+  position: relative;
+  overflow: hidden;
+  break-after: page;
+  break-inside: avoid;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.page:last-child {
+  break-after: auto;
+}
+
+/* From one slide to another. */
+::view-transition-group(*) {
+  animation-duration: 0.35s;
+}
+[data-change~='morph']::view-transition-group(*) {
+  animation-duration: 0.6s;
+}
+::view-transition-old(progress),
+::view-transition-new(progress) {
+  width: 100%;
+  height: 100%;
+}
+[data-change~='slide'] {
+  --side: 100%;
+}
+[data-change='slide back'] {
+  --side: -100%;
+}
+[data-change~='slide']::view-transition-old(root) {
+  animation: 0.4s ease both leave;
+  mix-blend-mode: normal;
+}
+[data-change~='slide']::view-transition-new(root) {
+  animation: 0.4s ease both come;
+  mix-blend-mode: normal;
+}
+@keyframes leave {
+  to {
+    transform: translateX(calc(-1 * var(--side)));
+  }
+}
+@keyframes come {
+  from {
+    transform: translateX(var(--side));
+  }
+}

@@ -3,7 +3,9 @@
 !LICENSE
 !NOTICE
 !README.md
+!docs/**
 !package.nls*.json
 !language-configuration.json
 !syntaxes/**
+!icons/**
 !dist/**

@@ -35,42 +35,628 @@ nav button:disabled {
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
+#hidden,
 #warning {
-  margin-left: auto;
   padding: 3px 10px;
   border-radius: 5px;
   color: var(--vscode-inputValidation-warningForeground, inherit);
   background: var(--vscode-inputValidation-warningBackground);
   border: 1px solid var(--vscode-inputValidation-warningBorder);
 }
-#frame {
+#space {
+  flex: 1;
+}
+nav #play {
+  font-size: 13px;
+}
+#frame,
+#second {
   position: relative;
-  overflow: hidden;
   box-shadow: 0 1px 6px rgb(0 0 0 / 0.35);
 }
-#stage {
+#stage,
+#second > div {
   position: absolute;
   left: 0;
   top: 0;
   transform-origin: 0 0;
+  cursor: default;
+  user-select: none;
 }
-#stage .free {
+/* The two slides of a theme: both are seen without scrolling. */
+.pair :is(#frame, #second, .name) {
+  max-width: calc((50vh - 72px) * var(--ratio, 1.78));
+  margin-inline: auto;
+}
+.name {
+  margin-bottom: 6px;
+  color: var(--vscode-descriptionForeground);
+}
+.name.chosen {
+  color: inherit;
+  font-weight: 600;
+}
+#normal-name {
+  margin-top: 16px;
+}
+.choosing :is(#frame, #second, .name) {
+  cursor: pointer;
+}
+.pair :is(#stage, #second > div) * {
+  pointer-events: none;
+}
+.pair :is(#frame, #second).chosen {
+  outline: 2px solid var(--vscode-focusBorder);
+  outline-offset: 3px;
+}
+/* Where the slides that are not shown are measured. */
+#bench {
+  position: fixed;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  contain: strict;
+}
+#stage.hide {
+  opacity: 0.45;
+}
+#stage .group,
+#stage [data-pic] {
+  cursor: move;
+}
+/* A container still empty is shown, to be filled. */
+#stage .cell:empty {
+  border-radius: 8px;
+  outline: 3px dashed #9aa5b8;
+  outline-offset: -3px;
+}
+/* What is behind the slide is changed on its own slide. The number is the same on all of them: it is chosen in the commands. */
+#stage .recurring,
+body:not(.numbering) #stage .number {
+  pointer-events: none;
+}
+
+/* What a click has not shown yet is still there to be seen, and selected. */
+#stage.pale .step.waiting {
+  visibility: visible;
+  opacity: 0.18;
+  transform: none;
+}
+.acting #stage :is(.group, [data-pic]) {
   cursor: default;
 }
-aside {
-  margin-top: 18px;
+
+/* Over the slide, in pixels of the screen. */
+#box,
+#cell,
+#hover,
+#lasso,
+#each div {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
 }
-aside h1 {
+.acting :is(#box, #cell, #hover, #each, #dividers) {
+  display: none;
+}
+#lasso {
+  border: 1px solid #0b5fd9;
+  background: #0b5fd91f;
+}
+#each .one {
+  outline: 1px dashed #0b5fd9;
+}
+#each .whole {
+  outline: 1px dashed #0b5fd9;
+  outline-offset: 6px;
+}
+/* The item that would appear. */
+#each .item {
+  border-left: 3px solid #0b5fd9;
+  margin-left: -5px;
+}
+#cell {
+  border-radius: 3px;
+  outline: 1px solid #0b5fd966;
+  outline-offset: 5px;
+}
+#dividers div {
+  position: absolute;
+  touch-action: none;
+}
+#dividers .beside {
+  width: 14px;
+  margin-left: -7px;
+  cursor: col-resize;
+}
+#dividers .stacked {
+  height: 14px;
+  margin-top: -7px;
+  cursor: row-resize;
+}
+#dividers div::after {
+  content: '';
+  position: absolute;
+  inset: 0 6px;
+  border-radius: 1px;
+  background: #0b5fd9;
+  opacity: 0;
+}
+#dividers .stacked::after {
+  inset: 6px 0;
+}
+#frame:hover #dividers div::after {
+  opacity: 0.3;
+}
+#frame #dividers div:hover::after {
+  opacity: 0.9;
+}
+.sharing #dividers {
+  visibility: hidden;
+}
+.sharing.beside #frame {
+  cursor: col-resize;
+}
+.sharing.stacked #frame {
+  cursor: row-resize;
+}
+body.dropping #frame {
+  outline: 2px dashed var(--vscode-focusBorder);
+  outline-offset: 3px;
+}
+#box.several {
+  outline-offset: 5px;
+}
+#box:not([data-name='']):before {
+  content: attr(data-name);
+  position: absolute;
+  left: -7px;
+  bottom: calc(100% + 7px);
+  padding: 0 7px;
+  border-radius: 3px 3px 0 0;
+  color: #fff;
+  background: #0b5fd9;
+  font: 12px/18px var(--vscode-font-family);
+  white-space: nowrap;
+}
+#box.several .se {
+  right: -11px;
+  bottom: -11px;
+}
+#hover {
+  outline: 1px dashed #0b5fd9;
+  outline-offset: 2px;
+}
+#box {
+  outline: 2px solid #0b5fd9;
+  outline-offset: 2px;
+}
+.moving #box {
+  outline-width: 1px;
+}
+#box div {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
+  border: 2px solid #0b5fd9;
+  background: #fff;
+  pointer-events: auto;
+  touch-action: none;
+}
+#box .nw,
+#box .sw {
+  left: -8px;
+}
+#box .ne,
+#box .se,
+#box .e {
+  right: -8px;
+}
+#box .nw,
+#box .ne {
+  top: -8px;
+}
+#box .sw,
+#box .se {
+  bottom: -8px;
+}
+#box .nw,
+#box .se {
+  cursor: nwse-resize;
+}
+#box .ne,
+#box .sw {
+  cursor: nesw-resize;
+}
+#box .e {
+  top: calc(50% - 10px);
+  height: 20px;
+  border-radius: 5px;
+  cursor: ew-resize;
+}
+/* Around a line, the ends are enough. */
+#box.thin {
+  outline-width: 1px;
+}
+#box.thin div {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+/* Around the number of the slide, that it must not hide. */
+#box.small {
+  outline-width: 1px;
+  outline-offset: 4px;
+}
+#box.small div {
+  width: 9px;
+  height: 9px;
+  margin: -3px;
+  border-width: 1px;
+}
+#box .w {
+  left: -8px;
+}
+#box .n,
+#box .s {
+  left: calc(50% - 6px);
+  cursor: ns-resize;
+}
+#box .n {
+  top: -8px;
+}
+#box .s {
+  bottom: -8px;
+}
+#box.thin :is(.w, .e) {
+  top: calc(50% - 6px);
+  cursor: ew-resize;
+}
+
+/* The keys are for the slide. */
+.here:not(.empty, .looking) #frame {
+  outline: 2px solid var(--vscode-focusBorder);
+  outline-offset: 3px;
+}
+#keys {
+  display: grid;
+  gap: 4px;
+  margin-top: 12px;
+}
+#keys > div,
+#keys .in-text,
+#keys .on-slide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  min-height: 24px;
+}
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  color: inherit;
+  background: none;
+  font: inherit;
+  white-space: nowrap;
+}
+button.key {
+  cursor: pointer;
+}
+button.key:hover:enabled {
+  color: var(--vscode-textLink-foreground);
+}
+.key:disabled {
+  opacity: 0.4;
+}
+/* Two signs for one label. */
+.key.half {
+  margin-right: -8px;
+}
+#keys b {
+  font-weight: 600;
+}
+/* How to go elsewhere. */
+#keys > div:last-child:not(:first-child) {
+  display: grid;
+  color: var(--vscode-descriptionForeground);
+}
+kbd {
+  min-width: 18px;
+  box-sizing: border-box;
+  height: 18px;
+  padding: 0 5px;
+  border: 1px solid var(--vscode-keybindingLabel-border, #8886);
+  border-bottom-color: var(--vscode-keybindingLabel-bottomBorder, #8889);
+  border-radius: 3px;
+  color: var(--vscode-keybindingLabel-foreground, inherit);
+  background: var(--vscode-keybindingLabel-background, #8883);
+  font: 600 11px/16px var(--vscode-font-family);
+  text-align: center;
+}
+/* From the text, they are only for the mouse. */
+body:not(.here) #keys kbd {
+  opacity: 0.55;
+}
+body:not(.here) #keys .in-text kbd {
+  opacity: 1;
+}
+#keys :is(.in-text, .on-slide) {
+  grid-area: 1 / 1;
+}
+body:not(.here) .on-slide,
+.here .in-text {
+  visibility: hidden;
+}
+.disc {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid #8886;
+  border-radius: 50%;
+  font: 600 11px/1 var(--vscode-font-family);
+  cursor: pointer;
+}
+
+/* The clicks: a row for each of them, and what happens there. */
+#clicks header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+#clicks header h1 {
+  margin: 0;
+}
+#clicks button {
+  border: 1px solid var(--vscode-input-border, var(--vscode-widget-border, #8886));
+  border-radius: 4px;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+#start {
+  height: 26px;
+  padding: 0 10px;
+}
+#clicks button:hover:enabled {
+  background: var(--vscode-toolbar-hoverBackground);
+}
+#clicks .row {
+  display: flex;
+  align-items: stretch;
+  min-height: 34px;
+  border: 1px solid var(--vscode-input-border, var(--vscode-widget-border, #8886));
+  border-radius: 5px;
+  background: var(--vscode-input-background);
+}
+#clicks .head {
+  flex: none;
+  min-width: 68px;
+  padding: 0 10px;
+  border-width: 0 1px 0 0;
+  border-radius: 4px 0 0 4px;
+  font-weight: 600;
+  text-align: left;
+}
+#clicks .head[aria-pressed='true'],
+#clicks .head[aria-pressed='true']:hover {
+  color: var(--vscode-button-foreground);
+  background: var(--vscode-button-background);
+}
+.zones {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.zone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 4px 6px;
+  border-radius: 4px;
+}
+.zone.after {
+  padding-left: 0;
+}
+.zone .then {
+  margin: 0 2px;
+  color: var(--vscode-descriptionForeground);
+}
+#clicks .chip,
+.chip.ghost {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 230px;
+  height: 26px;
+  padding: 0 8px;
+  background: var(--vscode-editor-background);
+  touch-action: none;
+}
+#clicks .chip:enabled {
+  cursor: grab;
+}
+#clicks .chip:disabled {
+  cursor: default;
+}
+#clicks .chip.on,
+.chip.ghost {
+  border-color: var(--vscode-focusBorder);
+  color: var(--vscode-list-activeSelectionForeground);
+  background: var(--vscode-list-activeSelectionBackground);
+}
+.chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chip.ghost {
+  position: fixed;
+  z-index: 9;
+  max-width: 170px;
+  border: 1px solid var(--vscode-focusBorder);
+  border-radius: 4px;
+  font: inherit;
+  opacity: 0.9;
+  pointer-events: none;
+  box-shadow: 0 4px 14px #0006;
+}
+/* Appears, disappears, another color, a video that starts. */
+.sign {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  opacity: 0.9;
+}
+.sign.appear {
+  border-color: var(--vscode-charts-blue, #3794ff);
+  border-radius: 3px;
+  background: var(--vscode-charts-blue, #3794ff);
+}
+.sign.hide {
+  border-style: dashed;
+  border-radius: 3px;
+}
+.sign.play {
+  width: 0;
+  height: 0;
+  margin: 0 1px 0 2px;
+  border-width: 6px 0 6px 9px;
+  border-color: transparent transparent transparent currentColor;
+  border-radius: 0;
+}
+/* Where an animation can go: on its own between two clicks, or right after what is on one. */
+.gap {
+  height: 8px;
+  border-radius: 4px;
+}
+#clicks .zone.more {
+  flex: none;
+  visibility: hidden;
+}
+#clicks .sorting .zone.more {
+  visibility: visible;
+}
+.sorting :is(.gap, .zone.more) {
+  background: var(--vscode-toolbar-hoverBackground);
+}
+.sorting .over {
+  background: color-mix(in srgb, var(--vscode-focusBorder) 45%, transparent) !important;
+}
+
+#look {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  padding: 6px 6px 6px 12px;
+  border: 1px solid var(--vscode-inputValidation-infoBorder);
+  border-radius: 5px;
+  background: var(--vscode-inputValidation-infoBackground);
+}
+#where {
+  flex: 1;
+}
+#look button {
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 5px;
+  color: var(--vscode-button-foreground);
+  background: var(--vscode-button-background);
+  font: inherit;
+  cursor: pointer;
+}
+#look button:hover {
+  background: var(--vscode-button-hoverBackground);
+}
+.looking nav {
+  display: none;
+}
+
+/* What is not about the selected object any more. */
+#clicks,
+aside {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--vscode-panel-border, var(--vscode-widget-border, #8886));
+}
+:is(#clicks, aside) h1 {
   margin: 0 0 6px;
   font-size: 1em;
   font-weight: 600;
 }
 #notes {
-  white-space: pre-wrap;
+  display: block;
+  width: 100%;
+  min-height: 54px;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid var(--vscode-input-border, var(--vscode-widget-border, #8886));
+  border-radius: 5px;
+  color: inherit;
+  background: var(--vscode-input-background);
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: text;
 }
+#notes :is(p, ul, ol, h3, .katex-display) {
+  margin: 0;
+  font-size: inherit;
+}
+#notes :is(ul, ol) {
+  padding-left: 1.5em;
+}
+#notes .group + .group {
+  margin-top: 0.7em;
+}
+#notes a {
+  color: var(--vscode-textLink-foreground);
+}
+#notes :is(img, video, .layered) {
+  max-width: 100%;
+  max-height: 160px;
+}
+#notes .wrong,
+#notes .missing {
+  color: var(--vscode-errorForeground);
+}
+#notes td,
+#notes th {
+  padding: 0 0.6em;
+}
+#notes.add {
+  color: var(--vscode-descriptionForeground);
+  cursor: pointer;
+}
+.looking #notes {
+  cursor: default;
+}
+button:focus-visible,
+#notes:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
+}
+
 #empty,
 .empty #frame,
 .empty nav,
+.empty #clicks,
 .empty aside {
   display: none;
 }

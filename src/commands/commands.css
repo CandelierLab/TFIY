@@ -1,0 +1,1043 @@
+/* Sections that open and close. The lists shrink, so that the rest stays in view. */
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+body {
+  --line: var(--vscode-input-border, var(--vscode-widget-border, #8886));
+  --soft: var(--vscode-descriptionForeground);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow-y: auto;
+  color: var(--vscode-foreground);
+  font: var(--vscode-font-size) / 1.35 var(--vscode-font-family);
+  user-select: none;
+}
+button,
+input,
+select {
+  box-sizing: border-box;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+button:hover:enabled {
+  background: var(--vscode-toolbar-hoverBackground);
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+button[aria-pressed='true'] {
+  background: var(--vscode-toolbar-activeBackground, var(--vscode-list-inactiveSelectionBackground));
+}
+:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: -1px;
+}
+input,
+select {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  height: 26px;
+  padding: 0 7px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--vscode-input-foreground);
+  background: var(--vscode-input-background);
+}
+input::placeholder {
+  color: var(--vscode-input-placeholderForeground);
+}
+p {
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+
+/* ---------------------------------------------------------------- tabs */
+
+/* What is scrolled to does not stop under the tabs. */
+html {
+  scroll-padding-top: 32px;
+}
+.tabs {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  flex: none;
+  display: flex;
+  gap: 2px;
+  padding: 0 8px;
+  background: var(--vscode-sideBar-background);
+}
+.tab {
+  flex: 0 1 auto;
+  height: 30px;
+  padding: 0 9px;
+  white-space: nowrap;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--soft);
+}
+.tab[aria-selected='true'] {
+  border-color: var(--vscode-focusBorder);
+  color: inherit;
+}
+
+/* ---------------------------------------------------------------- sections */
+
+.head {
+  flex: none;
+  justify-content: flex-start;
+  height: 28px;
+  padding: 0 12px 0 4px;
+  border: 0;
+  border-top: 1px solid var(--vscode-sideBarSectionHeader-border, var(--line));
+  border-radius: 0;
+  color: var(--vscode-sideBarSectionHeader-foreground, inherit);
+  background: var(--vscode-sideBarSectionHeader-background);
+}
+.head[aria-expanded='true'] > .icon {
+  transform: rotate(90deg);
+}
+.head i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+.mark-themes,
+.mark-recurring,
+.mark-numbers,
+.mark-look {
+  background: #c9a227;
+}
+.mark-library {
+  background: #d6457a;
+}
+.mark-settings {
+  background: #8a94a6;
+}
+.mark-structure {
+  background: #14a098;
+}
+.mark-slide {
+  background: #d98320;
+}
+.mark-insert {
+  background: #a06be0;
+}
+.mark-properties {
+  background: #3b8bf5;
+}
+.name {
+  font-weight: 700;
+}
+.detail {
+  flex: 1;
+  overflow: hidden;
+  color: var(--soft);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.panel {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 12px 12px;
+}
+.panel-library,
+.panel-structure {
+  flex: 0 1 auto;
+  min-height: 250px;
+  padding-bottom: 6px;
+}
+.panel-library:not(:has(.list)),
+.panel-structure:not(:has(.list)) {
+  flex: none;
+  min-height: 0;
+}
+
+/* ---------------------------------------------------------------- pieces */
+
+.label,
+.help {
+  color: var(--soft);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.row > .label {
+  flex: none;
+  width: 82px;
+}
+.row.tall {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+.row.tall > .choice {
+  flex: none;
+}
+.row.tall > :first-child {
+  width: auto;
+}
+.bar,
+.end {
+  display: flex;
+  gap: 6px;
+}
+.end {
+  justify-content: flex-end;
+}
+.line {
+  display: flex;
+  align-items: center;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+button.main {
+  border-color: transparent;
+  color: var(--vscode-button-foreground);
+  background: var(--vscode-button-background);
+}
+button.main:hover:enabled {
+  background: var(--vscode-button-hoverBackground);
+}
+button.main.grow {
+  display: block;
+  text-align: center;
+}
+button.link {
+  height: auto;
+  padding: 0;
+  border: 0;
+  color: var(--vscode-textLink-foreground);
+  background: none;
+}
+.icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  line-height: 1;
+}
+.icon .serif {
+  font: italic 17px/1 Georgia, 'Times New Roman', serif;
+}
+.icon b {
+  font-size: 15px;
+}
+.icon sup,
+.icon sub {
+  font-size: 0.65em;
+  line-height: 0;
+}
+.icon .ink {
+  padding: 0 1px 1px;
+  border-bottom: 3px solid orangered;
+  font-weight: 600;
+}
+.icon .digits {
+  font-size: 9px;
+  line-height: 8px;
+  font-weight: 600;
+}
+.icon .mono {
+  font: 12px/1 var(--vscode-editor-font-family, monospace);
+}
+.choice {
+  flex: 1;
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+  padding: 2px;
+  border-radius: 5px;
+  background: var(--vscode-input-background);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.choice button {
+  flex: 1 1 auto;
+  height: 22px;
+  padding: 0 5px;
+  border: 0;
+  white-space: nowrap;
+}
+/* What applies when nothing is chosen. */
+.choice .usual {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+.choice button[aria-pressed='true'],
+.bar > .grow[aria-pressed='true'] {
+  color: var(--vscode-button-foreground);
+  background: var(--vscode-button-background);
+}
+.three,
+.four,
+.six {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.six {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+}
+.six button {
+  padding: 0;
+}
+.object {
+  flex-direction: column;
+  gap: 4px;
+  height: 46px;
+  padding: 0;
+  font-size: 0.93em;
+}
+/* A thickness, and the color chosen. */
+.stroke {
+  width: 24px;
+  background: currentColor;
+}
+.chosen {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+/* The containers of the slide. */
+.containers {
+  display: flex;
+  gap: 10px;
+}
+.map {
+  flex: none;
+  display: flex;
+  box-sizing: border-box;
+  width: 144px;
+  height: 81px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.map.tall {
+  width: 108px;
+}
+.map > * {
+  flex: 1;
+}
+.part-across,
+.part-down {
+  flex: 1 1 0;
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.part-down {
+  flex-direction: column;
+}
+.leaf {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+.leaf:hover:enabled,
+:is(.part-across, .part-down):hover:not(:has(:hover)) > .leaf {
+  background: color-mix(in srgb, currentColor 28%, transparent);
+}
+.map .on {
+  outline: 2px solid var(--vscode-focusBorder);
+  outline-offset: 0;
+}
+/* As large as its content. */
+.map .fits {
+  flex-grow: 0 !important;
+  flex-basis: 18px;
+}
+/* Where it would be split. */
+.leaf.next-across {
+  background-image: linear-gradient(to bottom, currentColor 50%, transparent 50%);
+  background-position: center;
+  background-repeat: repeat-y;
+  background-size: 1px 6px;
+}
+.leaf.next-down {
+  background-image: linear-gradient(to right, currentColor 50%, transparent 50%);
+  background-position: center;
+  background-repeat: repeat-x;
+  background-size: 6px 1px;
+}
+.tools {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+}
+.tools .label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pair {
+  display: flex;
+  gap: 4px;
+}
+.pair button {
+  flex: 1;
+  height: 24px;
+}
+.fold {
+  flex: 1;
+}
+.toggles {
+  display: flex;
+  flex-direction: column;
+  margin: -4px 0 0 90px;
+}
+.toggle {
+  justify-content: flex-start;
+  height: 24px;
+  padding: 0 4px;
+  border: 0;
+}
+.box {
+  position: relative;
+  box-sizing: border-box;
+  flex: none;
+  width: 15px;
+  height: 15px;
+  border: 1px solid var(--vscode-checkbox-border, currentColor);
+  border-radius: 3px;
+  background: var(--vscode-checkbox-background);
+}
+.box:has(.icon) {
+  border-color: transparent;
+  color: var(--vscode-button-foreground);
+  background: var(--vscode-button-background);
+}
+.box .icon {
+  position: absolute;
+  inset: 0;
+  min-width: 0;
+  height: auto;
+}
+.box svg {
+  width: 11px;
+  height: 11px;
+}
+
+/* A theme. */
+.swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.85em;
+  cursor: pointer;
+}
+.swatch input {
+  flex: none;
+  width: 100%;
+  height: 28px;
+  padding: 2px;
+  cursor: pointer;
+}
+.swatch input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.swatch input::-webkit-color-swatch {
+  border: 0;
+  border-radius: 2px;
+}
+.group-name {
+  margin-top: 6px;
+  font-weight: 600;
+}
+.undo {
+  flex: none;
+  width: 30px;
+}
+
+.width {
+  flex: 1;
+  display: flex;
+  gap: 4px;
+}
+.width button {
+  width: 28px;
+  padding: 0;
+}
+.width input {
+  text-align: center;
+}
+.fit-content {
+  flex: none;
+}
+.fit-content[aria-pressed='true'],
+.fit-content[aria-pressed='true']:hover:enabled {
+  color: var(--vscode-button-foreground);
+  background: var(--vscode-button-background);
+}
+
+.part {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.part select {
+  flex: 1;
+  min-width: 0;
+}
+/* What happens to the selection on the clicks. */
+.panel h2 {
+  margin: 6px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 1em;
+  font-weight: 600;
+}
+.panel h2:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.clip {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 8px 8px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.clip .line {
+  gap: 8px;
+}
+.clip .bare {
+  width: 24px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+}
+.clip .when {
+  flex: 1;
+  align-self: center;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.clip button[aria-pressed='true'] {
+  color: var(--vscode-button-foreground);
+  background: var(--vscode-button-background);
+}
+.wrap {
+  flex-wrap: wrap;
+}
+.wrap button {
+  flex: 1 1 auto;
+}
+.discs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.disc {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 50%;
+}
+.clip .disc {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.clip .sign {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  margin: 0 1px;
+  border: 1.5px solid currentColor;
+  border-radius: 3px;
+}
+.sign.appear {
+  border-color: var(--vscode-charts-blue, #3794ff);
+  background: var(--vscode-charts-blue, #3794ff);
+}
+.sign.hide {
+  border-style: dashed;
+}
+.clip .sign.play {
+  width: 0;
+  height: 0;
+  border-width: 6px 0 6px 10px;
+  border-color: transparent transparent transparent currentColor;
+  border-radius: 0;
+}
+.part button {
+  padding: 0 7px;
+}
+.sizes {
+  display: grid;
+  grid-template-columns: repeat(6, 20px);
+  gap: 3px;
+  padding: 4px;
+}
+.sizes button {
+  width: 20px;
+  height: 18px;
+  padding: 0;
+  border-radius: 2px;
+}
+.sizes .in {
+  background: var(--vscode-button-background);
+}
+.sizes + span {
+  padding: 2px 6px 4px;
+}
+.part input {
+  width: 0;
+  flex: 1;
+  text-align: center;
+}
+
+/* ---------------------------------------------------------------- authors and logos */
+
+.rows {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 -6px;
+}
+.person,
+.where {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 2px;
+  border-radius: 4px;
+}
+.where {
+  flex-wrap: nowrap;
+}
+:is(.person, .where):is(:hover, .current) {
+  background: var(--vscode-list-hoverBackground);
+}
+.moved {
+  opacity: 0.4;
+}
+.grip {
+  flex: none;
+  width: 16px;
+  padding: 0;
+  border: 0;
+  color: var(--soft);
+  background: none;
+  cursor: grab;
+  touch-action: none;
+}
+.photo {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 50%;
+  font-size: 0.85em;
+  font-weight: 600;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.photo.cornered {
+  border-radius: 4px;
+}
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+.emblem {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 46px;
+  height: 30px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+/* Logos are drawn for a white page. */
+.emblem:has(img) {
+  background: #fff;
+}
+.emblem img {
+  max-width: 100%;
+  max-height: 100%;
+}
+.quiet {
+  padding: 0 5px;
+  border-color: transparent;
+  background: none;
+  text-overflow: ellipsis;
+}
+.quiet:hover,
+.quiet:focus {
+  border-color: var(--line);
+  background: var(--vscode-input-background);
+}
+.short {
+  flex: none;
+  width: 58px;
+  font-weight: 600;
+}
+.star {
+  flex: none;
+  width: 24px;
+  padding: 0;
+  border: 0;
+  color: var(--soft);
+  font-size: 15px;
+  opacity: 0.55;
+}
+.star[aria-pressed='true'] {
+  color: #e0a800;
+  background: none;
+  opacity: 1;
+}
+:is(.person, .where) .dots {
+  border: 0;
+}
+:is(.person, .where):hover .dots {
+  opacity: 1;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  width: 100%;
+  padding-left: 61px;
+}
+.chip {
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 10px;
+  color: var(--soft);
+  font-size: 0.92em;
+}
+.chip[aria-pressed='true'] {
+  border-color: transparent;
+  color: var(--vscode-button-foreground);
+  background: var(--vscode-button-background);
+}
+.adder {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.adder .icon {
+  color: var(--soft);
+}
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tile {
+  flex-direction: column;
+  gap: 3px;
+  height: auto;
+  padding: 4px;
+  border: 0;
+  font-size: 0.92em;
+}
+.lost {
+  color: var(--vscode-errorForeground);
+}
+.mark-authors,
+.mark-logos {
+  background: #8a94a6;
+}
+
+/* ---------------------------------------------------------------- lists */
+
+.list {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0 -8px;
+  overflow-y: auto;
+}
+.list .help {
+  padding: 4px 8px;
+}
+.place {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--soft);
+}
+.path {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+.line {
+  border-radius: 4px;
+}
+.list .line:hover {
+  background: var(--vscode-list-hoverBackground);
+}
+.list .line.current {
+  color: var(--vscode-list-activeSelectionForeground);
+  background: var(--vscode-list-activeSelectionBackground);
+}
+.line button {
+  border: 0;
+}
+.list .line button:hover {
+  background: none;
+}
+.talk,
+.section,
+.item,
+.page {
+  flex: 1;
+  justify-content: flex-start;
+  padding: 0 4px;
+}
+.page {
+  height: 38px;
+  gap: 8px;
+}
+.page[aria-pressed='true'] {
+  background: none;
+}
+.section {
+  color: var(--vscode-textLink-foreground);
+  font-weight: 600;
+}
+.line.current .section {
+  color: inherit;
+}
+.count,
+.number {
+  color: var(--soft);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.line.current :is(.count, .number) {
+  color: inherit;
+}
+.number {
+  min-width: 1.4em;
+  text-align: right;
+}
+.open {
+  color: var(--vscode-textLink-foreground);
+}
+.inner {
+  margin-left: 14px;
+}
+/* The theme of a section. */
+.tag {
+  flex: none;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--soft);
+  font-size: 0.88em;
+  font-weight: 400;
+}
+.line.current .tag {
+  color: inherit;
+}
+.chevron,
+.check,
+.dots {
+  flex: none;
+  width: 24px;
+  padding: 0;
+}
+.dots {
+  opacity: 0;
+}
+.line:hover .dots,
+.dots:focus-visible {
+  opacity: 1;
+}
+.check::before {
+  content: '';
+  box-sizing: border-box;
+  width: 15px;
+  height: 15px;
+  border: 1px solid var(--vscode-checkbox-border, currentColor);
+  border-radius: 3px;
+  background: var(--vscode-checkbox-background);
+}
+.check:has(.icon)::before {
+  border-color: transparent;
+  background: var(--vscode-button-background);
+}
+.check .icon {
+  position: absolute;
+  color: var(--vscode-button-foreground);
+  transform: scale(0.75);
+}
+.hide .small,
+.hide .grow {
+  opacity: 0.45;
+}
+.small {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 0 0 0 1px #8888;
+  pointer-events: none;
+}
+.small .stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.picks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 -12px -6px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+  background: var(--vscode-list-inactiveSelectionBackground);
+}
+.picks .line {
+  font-weight: 600;
+}
+.said {
+  margin: 0 -12px -6px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+}
+
+/* ---------------------------------------------------------------- dragging, menus */
+
+.dragging,
+.dragging * {
+  cursor: grabbing !important;
+}
+.dragging .list .line:hover {
+  background: none;
+}
+.ghost {
+  position: fixed;
+  z-index: 10;
+  left: 0;
+  top: 0;
+  max-width: 220px;
+  padding: 4px 10px;
+  overflow: hidden;
+  border-radius: 4px;
+  color: var(--vscode-list-activeSelectionForeground);
+  background: var(--vscode-list-activeSelectionBackground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.spot {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--vscode-focusBorder);
+  pointer-events: none;
+}
+.menu {
+  position: fixed;
+  z-index: 10;
+  padding: 4px;
+  border: 1px solid var(--vscode-menu-border, var(--line));
+  border-radius: 5px;
+  color: var(--vscode-menu-foreground);
+  background: var(--vscode-menu-background);
+  box-shadow: 0 2px 8px var(--vscode-widget-shadow, #0005);
+}
+.menu > button {
+  justify-content: flex-start;
+  width: 100%;
+  padding: 0 20px 0 10px;
+  border: 0;
+  white-space: nowrap;
+}
+.menu > button:is(:hover, :focus) {
+  color: var(--vscode-menu-selectionForeground);
+  background: var(--vscode-menu-selectionBackground);
+  outline: none;
+}
+.colors {
+  display: grid;
+  grid-template-columns: repeat(5, 24px);
+  gap: 5px;
+  padding: 4px;
+}
+.colors button {
+  height: 24px;
+  padding: 0;
+}

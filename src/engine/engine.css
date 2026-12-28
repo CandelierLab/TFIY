@@ -1,26 +1,44 @@
 @import 'katex/dist/katex.min.css';
-@import './inter.css';
+@import 'font:sans';
 
-/* A slide is laid out at a fixed size (see `sizes` in core/model.ts), then scaled as a whole. */
+/* A slide is laid out at a fixed size (see `sizes` in core/model.ts), then scaled as a whole.
+   The variables are the theme: those of `white` here, and what another one changes on the slide itself (core/themes.ts). */
 .slide {
+  --paper: #ffffff;
+  --shade: none;
+  --ink: #1b2230;
+  --title: #1b2230;
   --accent: #0b5fd9;
+  --wrong: #c4320a;
+  --font: 'Inter Variable', system-ui, sans-serif;
+  --size: 30px;
+  --line: 1.4;
+  --align: left;
+  --place: start;
+  --list: stretch;
+  --bullet: disc;
+  --title-font: 'Inter Variable', system-ui, sans-serif;
+  --title-size: 52px;
+  --title-weight: 600;
+  --title-case: none;
+  --title-shadow: none;
+  --title-spacing: -0.015em;
+  --title-align: left;
+  --vertical: start;
+  --margin: 64px;
+  --spacing: 28px;
   position: absolute;
   inset: 0;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 28px;
-  padding: 44px 64px;
+  gap: var(--spacing);
+  padding: calc(var(--margin) * 0.6875) var(--margin);
   overflow: hidden;
-  background: #fff;
-  color: #1b2230;
-  font: 400 30px/1.4 'Inter Variable', system-ui, sans-serif;
-  text-align: left;
-}
-.slide.dark {
-  --accent: #7db3ff;
-  background: #14181f;
-  color: #f2f4f8;
+  background: var(--shade) var(--paper);
+  color: var(--ink);
+  font: 400 var(--size) / var(--line) var(--font);
+  text-align: var(--align);
 }
 .slide h2,
 .slide h3,
@@ -30,10 +48,17 @@
   margin: 0;
 }
 .slide h2 {
-  font-size: 52px;
-  line-height: 1.15;
-  font-weight: 600;
-  letter-spacing: -0.015em;
+  text-wrap: balance;
+  color: var(--title);
+  font: var(--title-weight) var(--title-size) / 1.15 var(--title-font);
+  letter-spacing: var(--title-spacing);
+  text-align: var(--title-align);
+  text-transform: var(--title-case);
+  text-shadow: var(--title-shadow);
+}
+/* In an equation, a capital is another letter. */
+.slide h2 :is(.katex, code) {
+  text-transform: none;
 }
 .slide h3 {
   font-size: 1.2em;
@@ -41,7 +66,13 @@
 }
 .slide ul,
 .slide ol {
+  align-self: var(--list);
   padding-left: 1.2em;
+  /* The bullets stay next to their text. */
+  text-align: left;
+}
+.slide ul {
+  list-style-type: var(--bullet);
 }
 .slide li + li,
 .slide li > ul,
@@ -59,75 +90,458 @@
   line-height: 0;
 }
 
+/* The background of the slide, under everything. */
+.slide {
+  isolation: isolate;
+}
+.slide .behind {
+  position: absolute;
+  z-index: -9999;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* The text stays readable on a picture or a video. */
+.slide:has(> .behind) > :not(.behind) {
+  text-shadow:
+    0 0 0.08em var(--paper),
+    0 0 0.35em var(--paper),
+    0 0 0.8em var(--paper);
+}
+
 .slide .body {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  justify-content: var(--stack, var(--vertical));
+  gap: var(--spacing);
 }
 .slide .group {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
-.slide .columns {
-  --gap: 48px;
+/* Lines of the same text, that appear one by one. */
+.slide .group > p[data-line] + p[data-line]:not(.free) {
+  margin-top: -12px;
+}
+
+/* The containers: side by side, or one above the other. A text too long for its part takes some room from the others. */
+.slide .cell {
+  flex: 1 1 0;
+  min-width: 0;
+  box-sizing: border-box;
   display: flex;
-  gap: var(--gap);
+  flex-direction: column;
+  justify-content: var(--stack, var(--vertical));
+  gap: var(--spacing);
 }
-.slide .columns:only-child {
-  flex: 1;
-  min-height: 0;
+/* What the parts leave, when they all fit their content. */
+.slide .across {
+  flex-direction: row;
+  justify-content: var(--side, var(--place));
+  gap: 48px;
 }
-.slide .column {
-  flex: 0 0 calc(var(--share) * 100% - var(--gap) * (1 - var(--share)));
+.slide .padded {
+  flex: 1 1 0;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 28px;
+}
+.slide .padded > .cell {
+  flex: 1 1 auto;
+}
+.slide .across > :is(.cell, .padded),
+.slide .across > .padded > .cell {
+  min-height: 0;
+}
+/* As large as its content, unless the other parts have nothing left. */
+.slide .fit {
+  flex: 0 1 auto;
+}
+.slide .across:has(> .fit) > :not(.fit) {
+  min-width: 20%;
 }
 /* Only pictures: centered in the available height. */
-.slide .column:not(:has(p, h3, ul, ol, .math, .html)),
-.slide .body:not(:has(p, h3, ul, ol, .math, .html, .columns)) {
-  justify-content: safe center;
+.slide :is(.body, .cell):not(.across, .down, :has(p, h3, ul, ol, table, .math, .html, .rule:not(.free))) {
+  justify-content: var(--stack, safe center);
+}
+.slide :is(.group, .group > :is(p, h3, .math))[style*='width'] {
+  align-self: var(--side, auto);
 }
 
 .slide .pictures {
   display: flex;
-  justify-content: center;
+  justify-content: var(--side, center);
   align-items: center;
   gap: 24px;
 }
-.slide .pictures img {
+.slide .pictures :is(img, video, canvas, .layered) {
   display: block;
   flex: none;
 }
 .slide .math .katex-display {
   margin: 0;
 }
+.slide .math .katex-display,
+.slide .math .katex-display > .katex {
+  text-align: var(--side, center);
+}
 .slide .katex {
   font-size: 1.12em;
 }
 
+/* Tables: few lines, as in a paper. */
+.slide table {
+  align-self: var(--side, center);
+  border-collapse: collapse;
+  border-block: 2px solid;
+}
+.slide .group[style*='width'] > table {
+  width: 100%;
+}
+.slide :is(th, td) {
+  padding: 0.25em 0.7em;
+  text-align: left;
+}
+.slide th {
+  font-weight: 600;
+  border-bottom: 1.5px solid;
+}
+.slide td:empty::before {
+  content: '\200b';
+}
+
+/* Lines: as wide as their container, or as high as the room left in it. */
+.slide .rule {
+  flex: none;
+  align-self: var(--place);
+  width: 100%;
+  height: var(--thick, 2px);
+  background: currentColor;
+}
+.slide .rule.upright {
+  align-self: center;
+  width: var(--thick, 2px);
+  height: auto;
+}
+.slide .group:has(> .rule.upright:not(.free)) {
+  flex: 1;
+}
+.slide .rule.upright:not([style*='height']) {
+  flex: 1 0 60px;
+}
+
+/* Works at the bottom of the slide, in the text, and their list. */
+.slide footer {
+  flex: none;
+  margin-bottom: -18px;
+  padding-right: 60px;
+}
+.slide footer p {
+  font-size: 19px;
+  line-height: 1.35;
+}
+.slide :is(footer, .references, .cite) a {
+  color: inherit;
+  text-decoration: none;
+}
+.slide :is(footer, .cite) {
+  opacity: 0.75;
+}
+.slide .cite {
+  font-size: 0.8em;
+}
+.slide .references {
+  columns: 2;
+  column-gap: 48px;
+  font-size: 18px;
+  line-height: 1.35;
+}
+.slide .references li {
+  margin: 0 0 0.6em;
+  break-inside: avoid;
+}
+
+/* The first slide, and the title of a section: by default in the middle, with the logos at the bottom. */
+.slide:is(.kind-cover, .kind-section) {
+  --size: 32px;
+  --align: center;
+  --place: center;
+  --list: center;
+  --title-size: 76px;
+  --title-align: center;
+  --above: 1;
+  --below: 1.4;
+  --spacing: 24px;
+}
+.slide:is(.kind-cover, .kind-section)::before,
+.slide.kind-section::after {
+  content: '';
+  flex: var(--above);
+}
+.slide.kind-section::after {
+  flex: calc(var(--below) / 1.4);
+}
+.slide:is(.kind-cover, .kind-section, .kind-references) .body {
+  flex: 0 1 auto;
+}
+.slide:is(.kind-cover, .kind-section, .kind-references) .body:empty {
+  display: none;
+}
+.slide .about {
+  flex: var(--below) 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: var(--place);
+  gap: 10px;
+}
+.slide .about > .authors:not(.free) {
+  margin-top: 20px;
+}
+.slide .authors {
+  max-width: 100%;
+  font-weight: 600;
+  text-wrap: balance;
+}
+.slide .authors:has(.face) {
+  display: flex;
+  flex-direction: column;
+  align-items: var(--place);
+}
+.slide .authors :is(.whole, p > small) {
+  white-space: nowrap;
+}
+/* The one who speaks is put forward. */
+.slide .authors:has(.orator) {
+  font-weight: 400;
+}
+.slide .authors .orator {
+  font-weight: 700;
+}
+.slide .by-names .orator {
+  color: var(--accent);
+}
+.slide .authors sup {
+  font-size: 0.62em;
+  font-weight: 400;
+  line-height: 0;
+  margin-left: 0.1em;
+}
+.slide .authors small {
+  font-size: 0.72em;
+  font-weight: 400;
+  opacity: 0.75;
+}
+.slide .labs {
+  margin-top: 0.8em;
+  font-size: 0.66em;
+  font-weight: 400;
+  opacity: 0.75;
+}
+.slide .labs span {
+  display: block;
+}
+.slide :is(.labs.many, .tight .labs) span {
+  display: inline-block;
+  margin: 0 0.7em;
+}
+
+/* Photos: `--fit` makes them smaller when there is no room (see layout.ts). */
+.slide figure {
+  margin: 0;
+}
+.slide .face {
+  --face: calc(5.7em * var(--fit, 1));
+  box-sizing: border-box;
+  flex: none;
+  display: block;
+  width: var(--face);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+.slide span.face {
+  display: grid;
+  place-content: center;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  line-height: 1;
+}
+.slide span.face::first-line {
+  font-size: calc(2em * var(--fit, 1));
+  font-weight: 600;
+}
+.slide .square .face {
+  border-radius: 12%;
+}
+.slide .orator .face {
+  outline: 0.2em solid var(--accent);
+  outline-offset: 0.2em;
+}
+.slide .team {
+  --gap: 1.6em;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: var(--place);
+  gap: 1.1em var(--gap);
+  width: calc(var(--columns) * (9em + var(--gap)) - var(--gap));
+  max-width: 100%;
+  font-size: 0.66em;
+  line-height: 1.3;
+}
+.slide .team figure {
+  display: flex;
+  flex-direction: column;
+  align-items: var(--place);
+  gap: 0.7em;
+  width: calc((100% - (var(--columns) - 1) * var(--gap)) / var(--columns) - 0.01px);
+}
+.slide .team .face {
+  max-width: 100%;
+}
+/* No room left, even with smaller photos: everything is closer (see layout.ts). */
+.slide .tight > .authors {
+  margin-top: 4px;
+}
+.slide .tight .labs {
+  margin-top: 0.4em;
+}
+.slide .tight .team {
+  gap: 0.6em var(--gap);
+}
+.slide .tight .team figure {
+  gap: 0.4em;
+}
+.slide .team small {
+  display: block;
+  font-size: 0.85em;
+}
+.slide .lead {
+  display: flex;
+  align-items: center;
+  justify-content: var(--place);
+  gap: 2.2em;
+  line-height: 1.25;
+  text-align: left;
+}
+.slide .lead figure {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+}
+.slide .lead small {
+  display: block;
+  font-size: 0.66em;
+}
+.slide .lead > figure .face {
+  outline: none;
+}
+.slide .others {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), auto);
+  gap: 0.7em 1.8em;
+  padding-left: 2.8em;
+  border-left: 2px solid color-mix(in srgb, currentColor 22%, transparent);
+  font-size: 0.66em;
+}
+.slide .others figure {
+  gap: 0.7em;
+}
+.slide .others .face {
+  --face: calc(2.8em * var(--fit, 1));
+}
+.slide .others span.face::first-line {
+  font-size: calc(1em * var(--fit, 1));
+}
+.slide .others small {
+  font-size: 0.85em;
+}
+
+.slide .event {
+  max-width: 100%;
+  opacity: 0.75;
+}
+.slide .authors:has(.labs, .face):not(.free) + .event:not(.free) {
+  margin-top: 12px;
+}
+/* The hosts on the left, a little larger, and the others on the right; or all in one row. */
+.slide .signs {
+  display: flex;
+  align-items: center;
+  justify-content: var(--place);
+  gap: 56px;
+  margin-top: auto;
+  font-size: 20px;
+}
+.slide .signs.both {
+  align-self: stretch;
+}
+/* Smaller first (see layout.ts), then in several rows. */
+.slide :is(.hosts, .logos) {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: var(--place);
+  gap: 0.8em calc(2.8em * var(--fit, 1));
+}
+.slide .wrapped :is(.hosts, .logos) {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+}
+.slide :is(.hosts, .logos).free {
+  flex-wrap: wrap;
+  width: max-content;
+}
+.slide .signs img {
+  height: calc(3.9em * var(--fit, 1));
+  max-width: calc(13em * var(--fit, 1));
+  object-fit: contain;
+}
+.slide .both .hosts img {
+  height: calc(3.7em * var(--fit, 1));
+}
+.slide .both .logos img {
+  height: calc(2.9em * var(--fit, 1));
+}
+.slide .apart .hosts {
+  justify-content: start;
+}
+.slide .apart .logos {
+  justify-content: end;
+}
+.slide .apart .logos:not(.free) {
+  margin-left: auto;
+}
+
+/* What is on every slide, behind the rest. */
+.slide .recurring {
+  position: absolute;
+  z-index: -9999;
+  inset: 0;
+}
+
+/* The level of an object. On the same one, what is placed by hand is over the rest. */
+.slide .raised {
+  position: relative;
+  z-index: calc(2 * var(--z, 0));
+}
 /* Placed by hand, in % of the slide. */
 .slide .free {
   position: absolute;
-  z-index: 1;
+  z-index: calc(2 * var(--z, 0) + 1);
 }
 
 .slide .missing,
 .slide .wrong {
-  color: #c4320a;
+  color: var(--wrong);
 }
 .slide .missing {
   box-sizing: border-box;
   padding: 24px;
   border: 3px dashed currentColor;
-}
-.slide.dark .missing,
-.slide.dark .wrong {
-  color: #ff9b7a;
 }
 
 /* Nothing is left in the flow: no empty room either. */
@@ -135,30 +549,55 @@
   display: contents;
 }
 
-.slide[data-number]::after {
-  content: attr(data-number);
+.slide .number {
   position: absolute;
+  z-index: calc(2 * var(--z, 0));
+  display: grid;
+  justify-items: center;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: pre;
+  opacity: 0.55;
+}
+/* The room of the longest one: each number is in the middle of it, always at the same place. */
+.slide .number::after {
+  content: attr(data-room);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+.slide .number.free {
+  z-index: calc(2 * var(--z, 0) + 1);
+}
+.slide .number:not(.free) {
   right: 28px;
   bottom: 18px;
-  font-size: 20px;
-  line-height: 1;
-  opacity: 0.55;
+}
+.slide .progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--accent);
 }
 
 /* Click steps. */
-.slide .step.fade,
-.slide .step.zoom {
-  transition: opacity 0.4s, transform 0.4s;
+.slide.moving .step {
+  transition: color 0.3s;
+}
+.slide.moving .step.soft {
+  transition: color 0.3s, opacity 0.4s, transform 0.4s, visibility 0.4s;
 }
 .slide .step.waiting {
   visibility: hidden;
   opacity: 0;
 }
-.slide .step.zoom.waiting {
+.slide .step.small-before {
   transform: scale(0.7);
 }
 @media (prefers-reduced-motion: reduce) {
-  .slide .step {
+  .slide.moving .step {
     transition: none !important;
   }
 }

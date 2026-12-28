@@ -1,43 +1,81 @@
 % A line that starts with % is a comment: it never shows.
 title: Solving mazes together
+event: The conference, the city, the year
+
+% The photos are found by their name in the media folder, and the logos of the affiliations too.
+author: Camille Durand {CPL speaker}
+author: Noé Martin {CPL IML}
+author: Inès Moreau {IML}
+author: Paul Lefèvre {CPL}
+affiliation: CPL = Collective Physics Laboratory, Paris
+affiliation: IML = Institute of Marine Life, Brest
+authors: photos
+logos: fund.svg, partner.svg
+
+transition: fade
+numbers: x/N
+progress: on
+
+% What is behind every slide. It is not projected itself.
+## {recurring}
+
+The conference, 2027 {at=5,93.5 size=0.6}
+
+___ {at=5,92 w=90 thick=1 color=gray}
 
 # Introduction
 
-## Solving mazes together
+## Solving mazes together {cover without}
+
+note: Welcome everybody.
+These notes stay out of the slide: press S during the talk to see them.
+
+## What a slide looks like
 
 {size=L}
 Many simple agents, **one solution**
 
-A first presentation with TFIY!
 Each line here is a line on the slide.
+A blank line separates two groups.
 
-note: Welcome everybody.
-These notes stay out of the slide.
+- *italic*, [color]{crimson}, [link](https://github.com/CandelierLab/TFIY), x^2^
+  - an equation in the text: $\rho = N / L$
+- this point waits for a click {+fade}
 
-## Very large maze {dark}
+## Very large maze {theme=black}
 
 ![](maze.svg)
 
 # Model
 
-## Velocity rule
+% Without a title, this slide takes the one of its section.
+## {section theme=dark}
 
-||| 1/2
+## Velocity rule {without}
 
 Probability to move
 $$ p_i = \frac{n_i}{n_i + \eta} $$
 
 where:
 - $n_i$ : local density
-- $\eta$ : *kinetic parameter*
+% It comes by itself, right after the second click.
+- $\eta$ : *kinetic parameter* {+2.1}
 
-||| 1/2
-
-![](velocity_rule.svg) {w=90 +fade}
-
+% What follows goes to the right.
 |||
 
-note: Same form as Michaelis–Menten.
+% The names after @ are those of the layers, or of the elements, of the figure.
+![](velocity_rule.svg) {w=90}
+@1 show Curve
+@2 show Half
+
+cite: michaelis1913
+
+note: First the curve, then what $\eta$ means:
+- the curve
+  - a straight line at first
+  - then it saturates
+- same form as Michaelis–Menten
 
 ## From agents to density
 
@@ -49,10 +87,39 @@ $$
 In the continuous limit: {+}
 $$ \frac{\partial \rho}{\partial t} = -\frac{\partial f(\rho)}{\partial x} $$ {+}
 
-- a [conservation law]{blue}, like the inviscid Burgers equation {+}
+- a [conservation law]{royalblue}, like the inviscid Burgers equation [@burgers1948] {+}
 - its flux is $f(\rho) = \rho^2 / (\rho + \eta)$ {+}
 
 # Results
+
+## A shock forms
+
+![](shock.mp4) {loop muted}
+
+||| 35% {middle}
+
+| Parameter    | Value |
+| ------------ | ----: |
+| $\eta$       |     1 |
+| Length       |    10 |
+| Grid points  | 1 000 |
+| Time         |     8 |
+
+## A slide is split as you like
+
+The slide is cut in two by `|||`.
+Then its right part, by `---`.
+
+- the size of what follows can be chosen: `||| 60%`
+- or drag the line in between, in the preview
+
+||| 60%
+
+![](maze.svg)
+
+--- 60%
+
+![](velocity_rule.svg)
 
 ## Placed by hand
 
@@ -61,6 +128,29 @@ With `at`, it is in % of the slide.
 
 ![](velocity_rule.svg) {at=52,22 w=42}
 
-{at=8,62}
+{at=8,62 font=script size=L}
 **Free text**
 placed at 8 %, 62 %
+
+## What both slides share moves {transition=morph}
+
+![](velocity_rule.svg) {at=6,20 w=56}
+
+{at=68,45 font=script size=L}
+**Free text**
+placed at 68 %, 45 %
+
+## One click after the other
+
+- this point appears {+1 +2:gray}
+- then this one, and the first one turns gray {+2}
+- a few [words]{+3:crimson} change their color {+2}
+
+% These two are a group: they move and appear together, right after the third click.
+![](maze.svg) {at=30,48 w=40 group=A +3.1:fade}
+
+A maze {at=74,66 font=script size=L group=A}
+
+# End
+
+## References {references}

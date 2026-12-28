@@ -2,5 +2,18 @@
   "description": "Scientific presentations: a text file, a live preview, and a single .html to project.",
   "command.preview": "Open Preview",
   "command.browser": "Open in Browser",
-  "config.language": "Language of the TFIY interface."
+  "config.language": "Language of the TFIY interface.",
+  "config.folder": "Folder that holds your presentations, one per subfolder. The Library lists them.",
+  "command.syntax": "Syntax, on One Page",
+  "command.settings": "TFIY Settings",
+  "config.language.auto": "Same as VS Code",
+  "config.theme": "Theme of new presentations. Each one can then change it.",
+  "config.format": "Format of new presentations. Each one can then change it.",
+  "theme.white": "White",
+  "theme.black": "Black",
+  "theme.light": "Light",
+  "theme.dark": "Dark",
+  "command.slide": "Keys on the Slide",
+  "command.bold": "Bold",
+  "command.italic": "Italic"
 }

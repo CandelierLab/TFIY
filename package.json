@@ -4,6 +4,10 @@
   "description": "%description%",
   "version": "0.1.0",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/CandelierLab/TFIY.git"
+  },
   "publisher": "tfiy",
   "private": true,
   "engines": {
@@ -27,6 +31,25 @@
     "test": "node --test \"test/*.test.ts\""
   },
   "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "tfiy",
+          "title": "The Floor Is Yours",
+          "icon": "icons/tfiy.svg"
+        }
+      ]
+    },
+    "views": {
+      "tfiy": [
+        {
+          "type": "webview",
+          "id": "tfiy.commands",
+          "name": "The Floor Is Yours",
+          "icon": "icons/tfiy.svg"
+        }
+      ]
+    },
     "languages": [
       {
         "id": "tfiy",
@@ -58,6 +81,33 @@
         "title": "%command.browser%",
         "category": "TFIY",
         "icon": "$(globe)"
+      },
+      {
+        "command": "tfiy.syntax",
+        "title": "%command.syntax%",
+        "category": "TFIY",
+        "icon": "$(question)"
+      },
+      {
+        "command": "tfiy.settings",
+        "title": "%command.settings%",
+        "category": "TFIY",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "tfiy.slide",
+        "title": "%command.slide%",
+        "category": "TFIY"
+      },
+      {
+        "command": "tfiy.bold",
+        "title": "%command.bold%",
+        "category": "TFIY"
+      },
+      {
+        "command": "tfiy.italic",
+        "title": "%command.italic%",
+        "category": "TFIY"
       }
     ],
     "menus": {
@@ -81,6 +131,26 @@
         {
           "command": "tfiy.browser",
           "when": "editorLangId == tfiy || activeWebviewPanelId == 'tfiy.preview'"
+        },
+        {
+          "command": "tfiy.bold",
+          "when": "editorLangId == tfiy"
+        },
+        {
+          "command": "tfiy.italic",
+          "when": "editorLangId == tfiy"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "tfiy.syntax",
+          "when": "view == tfiy.commands",
+          "group": "navigation@1"
+        },
+        {
+          "command": "tfiy.settings",
+          "when": "view == tfiy.commands",
+          "group": "navigation@2"
         }
       ]
     },
@@ -88,17 +158,55 @@
       "title": "The Floor Is Yours",
       "properties": {
         "tfiy.language": {
+          "order": 1,
           "type": "string",
           "enum": [
+            "auto",
             "en",
             "fr"
           ],
           "enumItemLabels": [
+            "%config.language.auto%",
             "English",
             "Français"
           ],
-          "default": "en",
+          "default": "auto",
           "description": "%config.language%"
+        },
+        "tfiy.folder": {
+          "order": 2,
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "%config.folder%"
+        },
+        "tfiy.newPresentations.theme": {
+          "order": 3,
+          "type": "string",
+          "enum": [
+            "white",
+            "black",
+            "light",
+            "dark"
+          ],
+          "enumItemLabels": [
+            "%theme.white%",
+            "%theme.black%",
+            "%theme.light%",
+            "%theme.dark%"
+          ],
+          "default": "white",
+          "description": "%config.theme%"
+        },
+        "tfiy.newPresentations.format": {
+          "order": 4,
+          "type": "string",
+          "enum": [
+            "16:9",
+            "4:3"
+          ],
+          "default": "16:9",
+          "description": "%config.format%"
         }
       }
     },
@@ -111,10 +219,47 @@
           "strings": "off"
         }
       }
-    }
+    },
+    "keybindings": [
+      {
+        "command": "tfiy.slide",
+        "key": "escape",
+        "when": "editorTextFocus && editorLangId == tfiy && tfiy.hasPreview && !editorHasSelection && !editorHasMultipleSelections && !suggestWidgetVisible && !findWidgetVisible && !inSnippetMode && !parameterHintsVisible && !inlineSuggestionVisible && !inlineEditIsVisible && !inlineChatVisible && !renameInputVisible && !markersNavigationVisible && !dirtyDiffVisible && !messageVisible && !notificationToastsVisible"
+      },
+      {
+        "command": "tfiy.bold",
+        "key": "ctrl+b",
+        "mac": "cmd+b",
+        "when": "editorTextFocus && editorLangId == tfiy"
+      },
+      {
+        "command": "tfiy.italic",
+        "key": "ctrl+i",
+        "mac": "cmd+i",
+        "when": "editorTextFocus && editorLangId == tfiy"
+      },
+      {
+        "command": "tfiy.nextCell",
+        "key": "tab",
+        "when": "editorTextFocus && editorLangId == tfiy && tfiy.inTable && !suggestWidgetVisible && !inSnippetMode && !editorTabMovesFocus"
+      },
+      {
+        "command": "tfiy.previousCell",
+        "key": "shift+tab",
+        "when": "editorTextFocus && editorLangId == tfiy && tfiy.inTable && !suggestWidgetVisible && !inSnippetMode && !editorTabMovesFocus"
+      }
+    ]
   },
   "devDependencies": {
+    "@fontsource-variable/arimo": "6.0.1",
+    "@fontsource-variable/caveat": "6.0.1",
     "@fontsource-variable/inter": "6.0.1",
+    "@fontsource-variable/jetbrains-mono": "6.0.1",
+    "@fontsource-variable/nunito": "6.0.1",
+    "@fontsource-variable/roboto-condensed": "6.0.1",
+    "@fontsource-variable/roboto-slab": "6.0.1",
+    "@fontsource-variable/stix-two-text": "6.0.1",
+    "@fontsource/league-gothic": "6.0.1",
     "@types/node": "24.19.5",
     "@types/vscode": "1.100.0",
     "esbuild": "0.28.2",

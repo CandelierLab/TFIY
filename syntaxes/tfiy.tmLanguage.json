@@ -2,6 +2,7 @@
   "scopeName": "text.tfiy",
   "patterns": [
     { "include": "#comment" },
+    { "begin": "^\\s*<!--", "end": "-->", "name": "comment.block.html.tfiy" },
     {
       "match": "^(##)(?:\\s+(.*?))?(?:\\s+(\\{[^{}]*\\}))?\\s*$",
       "name": "markup.heading.slide.tfiy",
@@ -12,17 +13,41 @@
       }
     },
     {
-      "match": "^(#)(?:\\s+(.*))?$",
+      "match": "^(#)(?:\\s+(.*?))?(?:\\s+(\\{[^{}]*\\}))?\\s*$",
       "name": "markup.heading.section.tfiy",
-      "captures": { "1": { "name": "punctuation.definition.heading.tfiy" } }
+      "captures": { "1": { "name": "punctuation.definition.heading.tfiy" }, "3": { "patterns": [{ "include": "#attributes" }] } }
     },
     {
-      "match": "^(\\|\\|\\|)\\s*([^\\s{]*)",
-      "captures": { "1": { "name": "keyword.control.column.tfiy" }, "2": { "name": "constant.numeric.width.tfiy" } }
+      "match": "^(\\|{2,}|-{2,})(?:\\s*(first))?(?:\\s*([\\d./%]+|fit))?\\s*(\\{[^{}]*\\})?\\s*$",
+      "captures": { "1": { "name": "keyword.control.split.tfiy" }, "2": { "name": "keyword.control.split.tfiy" }, "3": { "name": "constant.numeric.size.tfiy" }, "4": { "patterns": [{ "include": "#attributes" }] } }
+    },
+    {
+      "match": "^\\s*(_{3,}|\\|)(?:\\s+(\\{[^{}]*\\}))?\\s*$",
+      "captures": { "1": { "name": "keyword.control.line.tfiy" }, "2": { "patterns": [{ "include": "#attributes" }] } }
     },
     { "match": "^(?i:note):", "name": "keyword.control.note.tfiy" },
     {
-      "match": "^(title|format|numbers)\\s*(:)",
+      "match": "^((?i:cite):)\\s*(.*)$",
+      "captures": { "1": { "name": "keyword.control.note.tfiy" }, "2": { "name": "string.other.reference.tfiy" } }
+    },
+    {
+      "begin": "^\\s*(@)(\\d+(?:\\.\\d+)?)?(?=\\s|$)",
+      "end": "$",
+      "beginCaptures": { "1": { "name": "keyword.control.layer.tfiy" }, "2": { "name": "constant.numeric.click.tfiy" } },
+      "patterns": [
+        { "match": "(?:\\G|(?<=,))\\s*(?i:show|hide)(?=\\s)", "name": "keyword.control.layer.tfiy" },
+        { "match": ",", "name": "punctuation.separator.tfiy" }
+      ]
+    },
+    { "match": "^\\s*\\|[\\s:|-]*-[\\s:|-]*$", "name": "punctuation.definition.table.tfiy" },
+    {
+      "begin": "^\\s*(\\|)",
+      "end": "$",
+      "beginCaptures": { "1": { "name": "punctuation.definition.table.tfiy" } },
+      "patterns": [{ "include": "#inline" }, { "match": "\\|", "name": "punctuation.definition.table.tfiy" }]
+    },
+    {
+      "match": "^(title|author|affiliation|authors|event|hosts|logos|theme|format|transition|numbers|progress)\\s*(:)",
       "captures": { "1": { "name": "keyword.other.setting.tfiy" }, "2": { "name": "punctuation.separator.tfiy" } }
     },
     {
@@ -52,14 +77,23 @@
         "0": {
           "patterns": [
             {
-              "match": "([A-Za-z]+)(=)([^\\s{}]+)",
+              "match": "([A-Za-z]+)(=)(\"[^\"]*\"?|[^\\s{}]+)",
               "captures": {
                 "1": { "name": "entity.other.attribute-name.tfiy" },
                 "2": { "name": "punctuation.separator.tfiy" },
                 "3": { "name": "constant.numeric.tfiy" }
               }
             },
-            { "match": "\\+?[A-Za-z]+|\\+", "name": "entity.other.attribute-name.tfiy" }
+            {
+              "match": "(\\+)(\\d+(?:\\.\\d+)?)?(:)?(#?\\w+)?",
+              "captures": {
+                "1": { "name": "entity.other.attribute-name.tfiy" },
+                "2": { "name": "constant.numeric.click.tfiy" },
+                "3": { "name": "punctuation.separator.tfiy" },
+                "4": { "name": "entity.other.attribute-name.tfiy" }
+              }
+            },
+            { "match": "[A-Za-z]+|#[0-9A-Fa-f]+", "name": "entity.other.attribute-name.tfiy" }
           ]
         }
       }
@@ -78,7 +112,7 @@
           }
         },
         {
-          "match": "(!\\[)([^\\]]*)(\\]\\()([^)]*)(\\))",
+          "match": "(!\\[)([^\\]]*)(\\]\\()((?:\\([^()]*\\)|[^)])*)(\\))",
           "captures": {
             "1": { "name": "punctuation.definition.image.tfiy" },
             "2": { "name": "string.other.link.title.tfiy" },
@@ -87,6 +121,7 @@
             "5": { "name": "punctuation.definition.image.tfiy" }
           }
         },
+        { "match": "\\[(@[^\\]\\s]+(?:\\s*[;,]\\s*@[^\\]\\s]+)*)\\]", "captures": { "1": { "name": "string.other.reference.tfiy" } } },
         {
           "match": "(\\[)([^\\[\\]]*)(\\]\\()([^()\\s]*)(\\))",
           "captures": {
