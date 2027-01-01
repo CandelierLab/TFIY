@@ -30,7 +30,7 @@ export type Wanted = (
 };
 
 /** Attributes, with what follows their name. */
-export const step = ['+', '+fade', '+zoom', '+hide'];
+export const step = ['+', '+fade', '+zoom', '+pale', '+dim', '+hide'];
 const place = ['w=', 'at=', 'z=', 'group='];
 const alone = ['square', 'together'];
 const drawn = Object.fromEntries([...everywhere, ...blocks].map((name) => [name, drawnWith[name].map((one) => (alone.includes(one) ? one : `${one}=`))])) as Record<DrawnName, string[]>;

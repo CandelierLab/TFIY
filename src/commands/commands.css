@@ -606,6 +606,9 @@ button.link {
   border-color: var(--vscode-charts-blue, #3794ff);
   background: var(--vscode-charts-blue, #3794ff);
 }
+.sign.dim {
+  background: color-mix(in srgb, currentColor 30%, transparent);
+}
 .sign.hide {
   border-style: dashed;
 }

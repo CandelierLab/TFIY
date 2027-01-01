@@ -1,10 +1,10 @@
 // What the clicks do on a slide.
-import type { Does } from '../core/model.ts';
+import { isShowing, type Does } from '../core/model.ts';
 import { layerSteps, setLayers } from './layers.ts';
 
 export interface Step {
   does: Does;
-  /** `fade` or `zoom`, or the name of a color. */
+  /** `fade`, `zoom` or `pale`, or the name of a color. */
   what: string;
   /** The click, from 1, then the place among what comes by itself after it: 0 with the click. */
   click: number;
@@ -39,14 +39,17 @@ export function setSteps(slide: HTMLElement, click: number, rank = Infinity, mov
   slide.classList.toggle('moving', moving);
   for (const element of animated(slide)) {
     const steps = read(element);
-    const shows = steps.filter(({ does }) => does === 'appear' || does === 'hide');
+    const shows = steps.filter(isShowing);
+    const at = shows.findLastIndex(isDone);
+    const [last, next] = [shows[at], shows[at + 1]];
+    // What appears on click is not there before, or it is pale. What changes otherwise is.
+    const isPaleBefore = !last && next?.does === 'appear' && next.what === 'pale';
     if (shows.length) {
-      const last = shows.findLast(isDone);
-      // What appears on click is not there before. What disappears is.
-      const waits = last ? last.does === 'hide' : shows[0]!.does === 'appear';
+      const waits = last ? last.does === 'hide' : next!.does === 'appear' && !isPaleBefore;
       element.classList.toggle('waiting', waits);
-      element.classList.toggle('small-before', waits && shows.find((one) => !isDone(one) && one.does === 'appear')?.what === 'zoom');
-      element.classList.toggle('soft', !!last?.what);
+      element.classList.toggle('faint', isPaleBefore || last?.does === 'dim');
+      element.classList.toggle('small-before', waits && next?.does === 'appear' && next.what === 'zoom');
+      element.classList.toggle('soft', !!last && (!!last.what || last.does === 'dim' || shows[at - 1]?.does === 'dim'));
     }
     const inks = steps.filter(({ does }) => does === 'color');
     if (inks.length) {
@@ -54,7 +57,7 @@ export function setSteps(slide: HTMLElement, click: number, rank = Infinity, mov
       const { what } = inks.findLast(isDone) ?? { what: 'normal' };
       element.style.color = what === 'normal' ? element.dataset.ink : what;
     }
-    element.classList.toggle('unplayed', steps.some((one) => one.does === 'play' && !isDone(one)));
+    element.classList.toggle('unplayed', isPaleBefore || steps.some((one) => one.does === 'play' && !isDone(one)));
     if (element.matches('.layered')) setLayers(element, layerSteps(element).filter(isDone).length);
   }
 }

@@ -589,6 +589,9 @@
 .slide.moving .step.soft {
   transition: color 0.3s, opacity 0.4s, transform 0.4s, visibility 0.4s;
 }
+.slide .step.faint {
+  opacity: 0.25;
+}
 .slide .step.waiting {
   visibility: hidden;
   opacity: 0;

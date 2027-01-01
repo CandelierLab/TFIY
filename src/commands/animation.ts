@@ -1,9 +1,9 @@
 // What happens to the selection on the clicks, and what goes together.
 import type { Clip, Part } from '../core/animate.ts';
 import { colors } from '../core/colors.ts';
-import type { Step } from '../core/model.ts';
+import { isShowing, type Step } from '../core/model.ts';
 import { fill } from '../i18n.ts';
-import { button, choice, list, make, row, text } from './dom.ts';
+import { button, choice, list, make, text } from './dom.ts';
 import { icon } from './icons.ts';
 import type { FromCommands } from './messages.ts';
 import { palette } from './panels.ts';
@@ -40,8 +40,8 @@ export function animationPanel(): HTMLElement[] {
   const values = parts.map((one): [string, string] => [one.key, named(one)]);
   const look = (value: string) => send({ type: 'part', key: value });
   const animate = (does: Extract<FromCommands, { type: 'animate' }>['does'], color?: string) => () => send({ type: 'animate', does, ...(color ? { color } : {}) });
-  // What already disappears can only appear again.
-  const last = part.on === 'objects' ? undefined : inOrder(part.clips).map((clip) => doesOf(clip, part)).findLast((does) => does === 'appear' || does === 'hide');
+  // What already disappears can only appear again. Several objects are not all in the same state.
+  const last = part.on === 'objects' ? undefined : inOrder(part.clips).map((clip) => doesOf(clip, part)).findLast((does) => isShowing({ does }));
   const inks = part.clips.filter(({ does }) => does === 'color');
   return [
     make('h2', {}, words.animation),
@@ -50,7 +50,8 @@ export function animationPanel(): HTMLElement[] {
     make(
       'div',
       { class: 'bar wrap' },
-      button({ disabled: last === 'appear', click: animate('appear') }, words.appear),
+      button({ disabled: last === 'appear', click: animate('appear') }, last === 'dim' ? words.restore : words.appear),
+      part.on !== 'layer' && button({ title: words.dimHelp, disabled: last === 'dim', click: animate('dim') }, words.dim),
       button({ disabled: last === 'hide', click: animate('hide') }, words.disappear),
       // From one of its items too.
       part.on !== 'words' && parts.some(({ several }) => several) && button({ click: () => send({ type: 'oneByOne' }) }, words.oneByOne),
@@ -87,7 +88,9 @@ function card(clip: Clip, part: Part): HTMLElement {
   const others = state.selection!.clips.filter((one) => one.which !== which);
   const alone = !others.some((one) => one.click === click);
   const last = Math.max(...state.selection!.clips.map((one) => one.click));
-  const says = does === 'appear' ? words.appears : does === 'hide' ? words.disappears : does === 'play' ? words.starts : color === 'normal' ? words.normal : fill(words.turns, color!);
+  const shows = part.on === 'objects' ? [] : inOrder(part.clips).filter(isShowing);
+  const isBack = does === 'appear' && shows[shows.indexOf(clip) - 1]?.does === 'dim';
+  const says = isBack ? words.restored : does === 'appear' ? words.appears : does === 'dim' ? words.dims : does === 'hide' ? words.disappears : does === 'play' ? words.starts : color === 'normal' ? words.normal : fill(words.turns, color!);
   // Another color, for the same animation.
   const paint = (event: MouseEvent) => palette(event, colors, (value) => send({ type: 'animation', which, change: { color: value } }), disc('', words.normal, change({ color: 'normal' })));
   const mark = does === 'color' ? disc(color === 'normal' ? '' : color!, words.color, paint) : make('span', { class: `sign ${does}` });
@@ -107,11 +110,13 @@ function card(clip: Clip, part: Part): HTMLElement {
       ),
       button({ title: words.thenHelp, pressed: rank > 0, disabled: alone && click === 1, click: change('then') }, words.then),
     ),
-    clip.does === 'appear' && row(words.effect, choiceOf(how, part.on !== 'words', (value) => change({ how: value })())),
+    clip.does === 'appear' && !isBack && choiceOf(how, part.on !== 'words', (value) => change({ how: value })()),
   );
 }
 
 function choiceOf(how: Step, large: boolean, set: (how: Step) => void): HTMLElement {
   const { words } = state.texts;
-  return choice<Step>(words.effect, [['none', words.atOnce], ['fade', words.fade], ...(large ? ([['zoom', words.zoom]] as [Step, string][]) : [])], how, set).querySelector<HTMLElement>('.choice')!;
+  const group = choice<Step>(words.effect, [['none', words.atOnce], ['fade', words.fade], ...(large ? ([['zoom', words.zoom]] as [Step, string][]) : []), ['pale', words.pale]], how, set).querySelector<HTMLElement>('.choice')!;
+  group.querySelector<HTMLElement>('button:last-child')!.title = words.paleHelp;
+  return group;
 }

@@ -11,7 +11,7 @@ import {
 } from '../core/edit.ts';
 import { plainTex, shortName } from '../core/bib.ts';
 import { initialsOf } from '../core/cover.ts';
-import { blocks, cellAt, clean, drawingOf, drawnAt, errors, everywhere, groupsOf, isEverywhere, isNumbered, isProjected, isRecurring, labsOf, logosOf, numberOf, parentOf, pathOf, recurringOf, sizes, slideAt, themeAbove, type Cell, type Deck, type DrawnName, type Group, type Issue, type Portrait, type Slide, type TablePart } from '../core/model.ts';
+import { blocks, cellAt, clean, drawingOf, drawnAt, errors, everywhere, isEverywhere, isNumbered, isProjected, isRecurring, labsOf, logosOf, numberOf, parentOf, pathOf, recurringOf, sizes, slideAt, themeAbove, type Cell, type Deck, type DrawnName, type Group, type Issue, type Portrait, type Slide, type TablePart } from '../core/model.ts';
 import { plain } from '../core/inline.ts';
 import { page, signature } from '../core/page.ts';
 import { item, linesOf, parse, picture } from '../core/parse.ts';
@@ -411,8 +411,7 @@ export function run(context: vscode.ExtensionContext): CommandsView {
         return showProblems(one);
       }
       case 'slide': {
-        const slide = one.deck.slides[message.index];
-        const line = (message.last && slide && groupsOf(slide).at(-1)?.line) || slide?.line;
+        const line = one.deck.slides[message.index]?.line;
         return line === undefined ? undefined : putCursor(one, [[line, 0], [line, 0]]);
       }
       case 'do':
@@ -1048,14 +1047,18 @@ export function run(context: vscode.ExtensionContext): CommandsView {
       edit((lines) => toAll(lines, chosenIn(current!).filter(which), (now, selected) => setAttributes(now, selected, tokens)));
     const { part, at } = partsIn(current);
     const index = slideOf(current);
-    /** What is on the clicks. The words selected in the text stay selected. */
-    const animations = (run: (lines: string[], deck: Deck) => string[]) =>
-      edit((lines, now) => {
+    /** What is on the clicks. The words selected in the text stay selected, and the same part is looked at, even when its line has moved. */
+    const animations = async (run: (lines: string[], deck: Deck) => string[], key = part?.key) => {
+      await edit((lines, now) => {
         const after = run(lines, now);
         const [aim] = part?.aims ?? [];
         const words = aim?.on === 'words' && !current!.cursor.isEmpty ? followWords(lines[aim.line]!, after[aim.line] ?? '', aim.from, aim.to) : undefined;
         return { lines: after, ...(words ? { select: words.map((character): Place => [aim!.line, character]) as [Place, Place] } : {}) };
       });
+      if (!current) return;
+      current.part = key === undefined ? undefined : { key, at: partsIn(current).at };
+      sendSelection();
+    };
     switch (message.type) {
       case 'slide':
         return edit((lines) => {
@@ -1122,7 +1125,7 @@ export function run(context: vscode.ExtensionContext): CommandsView {
       }
       case 'oneByOne': {
         const [aim] = partsIn(current).parts.find(({ several }) => several)?.aims ?? [];
-        return aim ? animations((lines, now) => oneByOne(lines, now, index, aim)) : undefined;
+        return aim ? animations((lines, now) => oneByOne(lines, now, index, aim), 'item') : undefined;
       }
       case 'animation': {
         const { which, change } = message;

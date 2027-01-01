@@ -116,12 +116,6 @@ body:not(.numbering) #stage .number {
   pointer-events: none;
 }
 
-/* What a click has not shown yet is still there to be seen, and selected. */
-#stage.pale .step.waiting {
-  visibility: visible;
-  opacity: 0.18;
-  transform: none;
-}
 .acting #stage :is(.group, [data-pic]) {
   cursor: default;
 }
@@ -512,7 +506,7 @@ body:not(.here) .on-slide,
   pointer-events: none;
   box-shadow: 0 4px 14px #0006;
 }
-/* Appears, disappears, another color, a video that starts. */
+/* Appears, turns pale, disappears, another color, a video that starts. */
 .sign {
   flex: none;
   width: 12px;
@@ -526,6 +520,10 @@ body:not(.here) .on-slide,
   border-color: var(--vscode-charts-blue, #3794ff);
   border-radius: 3px;
   background: var(--vscode-charts-blue, #3794ff);
+}
+.sign.dim {
+  border-radius: 3px;
+  background: color-mix(in srgb, currentColor 30%, transparent);
 }
 .sign.hide {
   border-style: dashed;

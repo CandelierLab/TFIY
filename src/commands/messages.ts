@@ -206,8 +206,8 @@ export type FromCommands =
   | { type: 'starts'; onClick: boolean }
   /** Looks at another part of the selection. */
   | { type: 'part'; key: string }
-  /** This part appears, disappears or has another color, on a new click. */
-  | { type: 'animate'; does: 'appear' | 'hide' | 'color'; color?: string }
+  /** This part appears, turns pale, disappears or has another color, on a new click. */
+  | { type: 'animate'; does: 'appear' | 'dim' | 'hide' | 'color'; color?: string }
   | { type: 'oneByOne' }
   /** One of the animations of the slide shown, by its rank among them. */
   | { type: 'animation'; which: number; change: 'remove' | Way | [click: number, rank: number] | { how: Step } | Pick<Animation, 'color'> }

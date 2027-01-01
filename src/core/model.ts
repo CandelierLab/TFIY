@@ -2,9 +2,12 @@
 import type { FontName } from './fonts.ts';
 import type { Themes } from './themes.ts';
 
-export type Step = 'none' | 'fade' | 'zoom';
-/** What an animation does. `play` starts a video, `layers` shows or hides some layers of an SVG. */
-export type Does = 'appear' | 'hide' | 'color' | 'play' | 'layers';
+/** How something appears. `pale`: it is already there, but pale. */
+export type Step = 'none' | 'fade' | 'zoom' | 'pale';
+/** What an animation does. `dim` makes it pale, `play` starts a video, `layers` shows or hides some layers of an SVG. */
+export type Does = 'appear' | 'hide' | 'dim' | 'color' | 'play' | 'layers';
+/** It says how much of something can be seen from then on. For a group, it is the same for all its objects. */
+export const isShowing = ({ does }: { does: Does }): boolean => does === 'appear' || does === 'hide' || does === 'dim';
 
 /** Something that happens on a click, or by itself right after it. */
 export interface Animation {

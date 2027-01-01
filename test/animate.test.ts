@@ -10,7 +10,7 @@ const of = (source: string) => ({ lines: linesOf(source), deck: parse(source) })
 /** What happens on the first slide: `2.1 color:crimson the words`. */
 const moments = (source: string) => clipsOf(parse(source).slides[0]!).map(({ click, rank, does, color, how, name }) => `${click}${rank ? `.${rank}` : ''} ${does}${color ? `:${color}` : how === 'none' ? '' : `:${how}`} ${name}`.trim());
 const codes = (source: string) => parse(source).issues.map(({ code, line, mark }) => [code, line, mark]);
-const does = (what: 'appear' | 'hide', how: 'none' | 'fade' = 'none') => ({ does: what, how });
+const does = (what: 'appear' | 'dim' | 'hide', how: 'none' | 'fade' = 'none') => ({ does: what, how });
 const color = (name: string) => ({ does: 'color', how: 'none', color: name }) as const;
 
 test('how an animation is written', () => {
@@ -28,6 +28,10 @@ test('how an animation is written', () => {
   assert.deepEqual(both('+crimson'), ['color', 'crimson', undefined, '+crimson']);
   assert.deepEqual(both('+3:normal'), ['color', 'normal', [3, 0], '+3:normal']);
   assert.deepEqual(both('+4:hide'), ['hide', 'none', [4, 0], '+4:hide']);
+  assert.deepEqual(both('+2:pale'), ['appear', 'pale', [2, 0], '+2:pale']);
+  assert.deepEqual(both('+pale'), ['appear', 'pale', undefined, '+pale']);
+  assert.deepEqual(both('+3:dim'), ['dim', 'none', [3, 0], '+3:dim']);
+  assert.deepEqual(both('+dim'), ['dim', 'none', undefined, '+dim']);
   assert.deepEqual(both('+3:play'), ['play', 'none', [3, 0], '+3:play']);
   assert.deepEqual(['+0', '+2fade', '+foo', '+2:foo', 'fade', '2'].map(both), Array(6).fill(undefined));
 });
@@ -60,6 +64,10 @@ test('what the page says about them', () => {
   // What is written once about a group is for all its objects.
   const [first, second, third] = [...html('## S\n![](a.png) {group=A +fade}\n\n{group=A +2:red}\nb\n\nc {at=1,2 group=A}').matchAll(/data-steps="([^"]*)"/g)].map(([, steps]) => steps);
   assert.deepEqual([first, second, third], ['1.0:appear:fade', '2.0:color:red 1.0:appear:fade', '1.0:appear:fade']);
+  // To turn pale too, but not a color.
+  const pale = [...html('## S\n![](a.png) {group=A +2:dim +3}\n\n{group=A +1:red}\nb').matchAll(/data-steps="([^"]*)"/g)].map(([, steps]) => steps);
+  assert.deepEqual(pale, ['2.0:dim 3.0:appear', '1.0:color:red 2.0:dim 3.0:appear']);
+  assert.match(html('## S\n- a {+2:pale}\n- [b]{+dim}'), /data-steps="1\.0:appear:pale".*data-steps="2\.0:dim"/);
   // The words are not where they seem: a comment is between them.
   assert.doesNotMatch(html('## {recurring}\n[a]{+} b {+ group=A at=1,2}\n## S\nc'), /data-steps/);
 });
@@ -165,6 +173,9 @@ test('groups', () => {
   const again = of(together.join('\n'));
   assert.equal(ungroup(again.lines, again.deck, 0, [{ line: 7 }]).slice(1).join('\n'), '{+2:fade +3:hide}\n- a {+1}\n- b\n\n![](c.svg) {at=5,5 +2:fade +3:hide}\n\n___ {+2:fade +3:hide}\n\nd');
   // One more object joins the group that is there. Another one has another name.
+  // What one of them does several times is kept. What the others do meanwhile is not.
+  const dims = of('## S\n![](a.png) {+1 +3:dim +4}\n\nb {+2:pale}');
+  assert.equal(group(dims.lines, dims.deck, 0, [{ line: 1, rank: 0 }, { line: 3 }]).slice(1).join('\n'), '![](a.png) {group=A + +dim +}\n\nb {group=A}');
   assert.match(group(again.lines, again.deck, 0, [{ line: 1 }, { line: 5, rank: 0 }, { line: 7 }, { line: 9 }]).join('\n'), /\nd \{group=A\}$/);
   const other = of('## S\n![](a) {group=A} ![](b) {group=A} ![](c) ![](d)');
   assert.equal(group(other.lines, other.deck, 0, [{ line: 1, rank: 2 }, { line: 1, rank: 3 }])[1], '![](a) {group=A} ![](b) {group=A} ![](c) {group=B} ![](d) {group=B}');

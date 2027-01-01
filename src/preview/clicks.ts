@@ -1,5 +1,7 @@
-// The clicks of the slide, under it: what happens on each of them. The slide is shown as it is after one of them, or played from the start.
+// The clicks of the slide, under it: what happens on each of them. The slide is shown as it is after one of them, chosen here or with
+// the up and down arrows, or played from the start.
 import type { Clip } from '../core/animate.ts';
+import { isShowing } from '../core/model.ts';
 import { fill } from '../i18n.ts';
 import { clicksIn, run, setSteps } from '../engine/steps.ts';
 import { playVideos, rewind } from '../engine/video.ts';
@@ -7,6 +9,8 @@ import type { FromPreview, Labels } from './messages.ts';
 
 interface Hands {
   send(message: FromPreview): void;
+  /** Something of it can be seen now. */
+  isThere(element: HTMLElement): boolean;
   /** The slide is not as it was, or it starts to be played, or it is not any more. */
   changed(): void;
 }
@@ -22,8 +26,9 @@ let hands: Hands;
 let labels: Labels | undefined;
 let slide: HTMLElement | undefined;
 let clips: Clip[] = [];
-/** The animations of what is selected. */
+/** The animations of what is selected, and where it is drawn. */
 let mine: number[] = [];
+let aims: HTMLElement[] = [];
 /** On the slide of another presentation. */
 let fixed = false;
 /** The click after which the slide is shown. By default, after all of them. */
@@ -35,31 +40,63 @@ let playing = false;
 let stop = () => {};
 /** The mouse is moving an animation. */
 let dragging = false;
+/** An animation goes to another click: the slide stays after the same one. */
+let arranged = false;
 /** What the rows show. */
 let shown = '';
 
 export const isActing = (): boolean => acting;
+export const isAnimated = (): boolean => clicksOf() > 0;
 
 /** `now`: this slide, once more, or another one. */
-export function drawClicks(says: Labels, one: HTMLElement | undefined, now: { clips: Clip[]; mine: number[]; fixed: boolean; another: boolean }): void {
+export function drawClicks(says: Labels, one: HTMLElement | undefined, now: { clips: Clip[]; mine: number[]; aims: HTMLElement[]; fixed: boolean; another: boolean }): void {
   labels = says;
+  let isNew = String(now.mine) !== String(mine) || now.aims.length !== aims.length || now.aims.some((aim, k) => aim !== aims[k]);
   if (one !== slide) {
     if (acting) end();
     playing = false;
     if (now.another) step = undefined;
     slide = one;
+    isNew = !arranged;
+    arranged = false;
   }
-  ({ clips, mine, fixed } = now);
+  ({ clips, mine, aims, fixed } = now);
   if (step !== undefined) step = Math.min(step, clicksOf());
-  if (!acting) show();
-  draw();
+  if (acting) draw();
+  else if (isNew) reveal();
+  else {
+    show();
+    draw();
+  }
 }
 
 const clicksOf = () => (slide ? clicksIn(slide) : 0);
 
-/** What is not there yet can still be seen, and selected. */
+/** What was just selected or changed can be seen: the slide goes to the nearest click after which it is there. */
+export function reveal(): void {
+  const last = clicksOf();
+  const from = step ?? last;
+  const near = Array.from({ length: last + 1 }, (_, k) => (from + k <= last ? from + k : last - k)).find(showsAll);
+  if (near !== undefined && near !== from) step = near;
+  show();
+  draw();
+}
+
+function showsAll(click: number): boolean {
+  if (slide) setSteps(slide, click);
+  // Where the words are is not known, only what happens to them.
+  const shows = mine
+    .flatMap((which) => clips[which] ?? [])
+    .filter((one) => one.on === 'words' && isShowing(one))
+    .sort((a, b) => a.click - b.click || a.rank - b.rank);
+  const last = shows.findLast((one) => one.click <= click);
+  const waits = last ? last.does === 'hide' : shows[0]?.does === 'appear' && shows[0].how !== 'pale';
+  return !waits && aims.every(hands.isThere);
+}
+
+/** As the audience sees it. */
 function show(): void {
-  find('stage').classList.toggle('pale', !acting);
+  stop();
   play.textContent = playing ? '⏸' : '▶';
   if (!slide) return;
   setSteps(slide, step ?? Infinity);
@@ -67,20 +104,22 @@ function show(): void {
   else rewind(slide);
 }
 
-// ---------------------------------------------------------------- as during the talk
-
-/** The next click, or the one before. */
+/** The next click, or the one before. The last one ends the talk. Here, where the slide is first shown as it is at the end, the start comes after. */
 export function act(by: 1 | -1): void {
-  if (!slide || !acting) return;
-  const to = step! + by;
-  if (to > clicksOf()) return end(true);
-  if (to < 0) return;
+  if (!slide || !isAnimated()) return;
   const now = slide;
+  const count = clicksOf() + 1;
+  const to = (step ?? count - 1) + by;
+  if (acting && to === count) return end(true);
+  if (acting && to < 0) return;
   stop();
-  step = to;
-  stop = run(now, to, by > 0, () => playVideos(now));
+  step = (to + count) % count;
+  stop = run(now, step, by > 0 && step > 0, () => (acting || playing ? playVideos : rewind)(now));
   draw();
+  hands.changed();
 }
+
+// ---------------------------------------------------------------- as during the talk
 
 function begin(): void {
   if (!slide) return;
@@ -109,6 +148,7 @@ function saysOf({ does, color, layers }: Clip): string {
   const { clicks } = labels!;
   if (does === 'color') return color === 'normal' ? clicks.normal : fill(clicks.color, color!);
   if (does === 'play') return clicks.starts;
+  if (does === 'dim') return clicks.dim;
   return does === 'hide' || (layers && !layers[0].length) ? clicks.hide : clicks.appear;
 }
 
@@ -130,7 +170,7 @@ function chip(clip: Clip): HTMLElement {
   one.addEventListener('pointerdown', (event) => event.button === 0 && !fixed && drag(event, clip, one));
   one.addEventListener('keydown', (event) => {
     const change = { ArrowLeft: 'sooner', ArrowRight: 'later', Delete: 'remove', Backspace: 'remove' } as const;
-    if (event.key === 'Enter' || event.key === ' ') hands.send({ type: 'clip', which });
+    if (event.key === 'Enter' || event.key === ' ') select(which);
     else if (event.key in change) move(which, change[event.key as keyof typeof change]);
     else return;
     event.preventDefault();
@@ -139,7 +179,15 @@ function chip(clip: Clip): HTMLElement {
   return one;
 }
 
-const move = (which: number, change: 'sooner' | 'later' | 'remove' | [click: number, rank: number]) => hands.send({ type: 'do', what: { type: 'animation', which, change } });
+function select(which: number): void {
+  hands.send({ type: 'clip', which });
+  if (mine.includes(which)) reveal();
+}
+
+function move(which: number, change: 'sooner' | 'later' | 'remove' | [click: number, rank: number]): void {
+  arranged = true;
+  hands.send({ type: 'do', what: { type: 'animation', which, change } });
+}
 
 function draw(): void {
   const last = clicksOf();
@@ -223,7 +271,7 @@ function drag(event: PointerEvent, clip: Clip, from: HTMLElement): void {
     rows.classList.remove('sorting');
     const place = over?.dataset.drop?.split(',').map(Number) as [number, number] | undefined;
     if (now.type === 'pointerup') {
-      if (!ghost) hands.send({ type: 'clip', which: clip.which });
+      if (!ghost) select(clip.which);
       else if (place) move(clip.which, place);
     }
     draw();

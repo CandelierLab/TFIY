@@ -104,8 +104,8 @@ export type FromPreview =
   | { type: 'choose'; targets: Target[] }
   /** Select what this animation is about. */
   | { type: 'clip'; which: number }
-  /** Show this slide, and select its last object, or its title. */
-  | { type: 'slide'; index: number; last?: boolean }
+  /** Show this slide, and select its title. */
+  | { type: 'slide'; index: number }
   /** The same commands as in their panel. */
   | { type: 'do'; what: FromCommands }
   /** One step larger or smaller. `drawn` is the length of each selected object, in %, when it is a picture or a line. */

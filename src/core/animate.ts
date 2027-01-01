@@ -2,7 +2,7 @@
 import { animatedIn, animationsOf, groupsIn, isSimple, lastClick, nameOf, objectsOf, tidy, writeSign, type Animated, type Item, type ItemKind } from './clicks.ts';
 import { addSign, caret, markable, removeObject, setAttributes, type Place, type Result } from './edit.ts';
 import { marks, plain } from './inline.ts';
-import { isRecurring, type Animation, type Deck, type LayerStep, type Slide } from './model.ts';
+import { isRecurring, isShowing, type Animation, type Deck, type LayerStep, type Slide } from './model.ts';
 import { alone, comment, item, parse, picture } from './parse.ts';
 import { select, spotOf, units, type Selected } from './select.ts';
 
@@ -354,10 +354,11 @@ export function group(lines: string[], deck: Deck, index: number, targets: Pick<
   if (places.length < 2) return lines;
   const names = places.map((k) => nameOf(objects[k]!));
   const name = names.find((one) => one !== undefined) ?? freeName(new Set(groupsIn(slide).keys()));
-  const isWhole = (one: Animation) => (one.does === 'appear' || one.does === 'hide') && places.some((k) => objects[k]!.attrs.some(({ steps = [], shared = [] }) => [...steps, ...shared].includes(one)));
+  const isWhole = (one: Animation) => isShowing(one) && places.some((k) => objects[k]!.attrs.some(({ steps = [], shared = [] }) => [...steps, ...shared].includes(one)));
   const all = animationsOf(slide);
   const old = all.filter(isWhole).sort((a, b) => a.click - b.click || a.rank - b.rank);
-  const kept = old.filter((one, k) => old.findIndex(({ does }) => does === one.does) === k);
+  // What has just appeared does not appear again.
+  const kept = old.filter(({ does }, k) => does !== old[k - 1]?.does);
   let text = write(lines, deck, index, true);
   text = without(text, animationsOf(read(text, deck, index)).filter((_, k) => old.includes(all[k]!)));
   text = onEach(text, deck, index, places, (now, selected) => setAttributes(now, selected, { group: `group=${/\s/.test(name) ? `"${name}"` : name}` }));

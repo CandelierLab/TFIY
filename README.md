@@ -24,7 +24,7 @@ TFIY is not published yet. With [Node.js](https://nodejs.org) 24, run `npm insta
 
 Click the TFIY icon on the left to get the commands.
 
-In the text, the keys write; on the slide, they act. Press Escape to go from the text to the slide, then for example `T` to add a text, `S` to split, up and down to choose another object, `Ctrl` and the arrows to move it, left and right to change slides. The bar under the slide shows the keys. Enter goes back to the text.
+In the text, the keys write; on the slide, they act. Press Escape to go from the text to the slide, then for example `T` to add a text, `S` to split, `Tab` to choose another object, `Ctrl` and the arrows to move it, left and right to change slides, up and down to go through the animations. The bar under the slide shows the keys. Enter goes back to the text.
 
 ## License
 

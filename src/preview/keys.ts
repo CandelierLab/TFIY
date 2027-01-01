@@ -7,8 +7,8 @@ export type Way = 'up' | 'down' | 'left' | 'right';
 /** What the rest of the panel does. */
 interface Hands {
   send(message: FromPreview): void;
-  /** Selects the object before or after. */
-  move(by: 1 | -1): void;
+  /** Selects the object before or after. Returns false if there is none. */
+  move(by: 1 | -1): boolean;
   /** Moves the selected object: `settle` writes where it is. */
   nudge(way: Way, fine: boolean): void;
   settle(): void;
@@ -18,8 +18,9 @@ interface Hands {
   stack(way: 1 | -1): void;
   /** The length of each selected object, in %, when it is a picture or a line. */
   drawn(): (number | null)[];
-  /** While the slide is played: the next click, or the one before, and the end. */
+  /** The next click of the slide, or the one before. */
   act(by: 1 | -1): void;
+  /** The slide is not played any more. */
   stop(): void;
   /** The mouse is moving something. */
   isBusy(): boolean;
@@ -43,7 +44,7 @@ const arrows: Record<string, Way> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLef
 
 let hands: Hands;
 let labels: Labels | undefined;
-let shown: Pick<Shown, 'kind' | 'can' | 'name'> = { kind: 'none', can: [] };
+let shown: Pick<Shown, 'kind' | 'can' | 'name'> & { animated: boolean } = { kind: 'none', can: [], animated: false };
 let overlaps: Overlaps = { forward: false, backward: false };
 /** On the slide of another presentation, nothing can be changed. Without a slide, one can be added. */
 let mode: 'slide' | 'empty' | 'looking' | 'acting' = 'empty';
@@ -159,7 +160,7 @@ function draw(): void {
     row(...adding(labels!).map(draws)),
     // What can be deleted can be moved.
     row(...(painting ? inks() : [kind, ...changing(labels!).map(draws), ...(shown.can.includes('remove') ? [moves] : [])])),
-    row(way('in-text', says(keys.escape, keys.toSlide)), way('on-slide', says('↑ ↓', keys.other), says('← →', keys.otherSlide), several, draws(toText()))),
+    row(way('in-text', says(keys.escape, keys.toSlide)), way('on-slide', says('← →', keys.otherSlide), ...(shown.animated ? [says('↑ ↓', keys.animations)] : []), says('Tab', keys.other), several, draws(toText()))),
   );
 }
 
@@ -249,25 +250,31 @@ export function useKeys(given: Hands): void {
 
   function react(event: KeyboardEvent): boolean {
     const { key, repeat } = event;
+    const way = arrows[key];
     if (mode === 'acting') {
-      const by = key === ' ' || key === 'Enter' || key === 'ArrowRight' || key === 'ArrowDown' || key === 'PageDown' ? 1 : key === 'ArrowLeft' || key === 'ArrowUp' || key === 'PageUp' ? -1 : 0;
+      const by = key === ' ' || key === 'Enter' || way === 'right' || way === 'down' || key === 'PageDown' ? 1 : way === 'left' || way === 'up' || key === 'PageUp' ? -1 : 0;
       if (by) hands.act(by);
       else if (key === 'Escape') hands.stop();
       return by !== 0 || key === 'Escape';
     }
     if (mode === 'looking') {
       if (key === 'Escape') hands.send({ type: 'back' });
-      return key === 'Escape';
+      else if (way === 'up' || way === 'down') hands.act(way === 'up' ? -1 : 1);
+      else return false;
+      return true;
     }
     if (leaving) return true;
     if (hands.isBusy()) return false;
     if (painting) return choose(event);
-    // A button reached with Tab, or the notes.
-    if ((key === 'Enter' || key === ' ') && document.activeElement !== document.body) return false;
-    const way = arrows[key];
-    if (key === 'PageUp' || way === 'left') hands.go(-1);
+    // A button reached with Tab, or the notes. Escape goes back to the slide.
+    const button = document.activeElement !== document.body && (document.activeElement as HTMLElement | null);
+    if (button && (key === 'Enter' || key === ' ' || key === 'Tab')) return false;
+    if (button && key === 'Escape') button.blur();
+    else if (key === 'PageUp' || way === 'left') hands.go(-1);
     else if (key === 'PageDown' || way === 'right') hands.go(1);
-    else if (way) hands.move(way === 'up' ? -1 : 1);
+    else if (way) hands.act(way === 'up' ? -1 : 1);
+    // After the last object, the buttons under the slide. Before the first one, nothing.
+    else if (key === 'Tab') return hands.move(event.shiftKey ? -1 : 1) || event.shiftKey;
     else if (key.toLowerCase() === 'l' && event.shiftKey && mode === 'slide') hands.send({ type: 'do', what: { type: 'insert', what: 'vertical' } });
     else {
       const wanted = keyFor(event);

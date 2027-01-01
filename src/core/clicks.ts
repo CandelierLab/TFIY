@@ -1,7 +1,7 @@
 // What happens on each click of a slide: how it is written, and when it comes.
 import { isColor } from './colors.ts';
 import { plain } from './inline.ts';
-import { groupsOf, type Animation, type Attrs, type Group, type LayerStep, type Picture, type Slide } from './model.ts';
+import { groupsOf, isShowing, type Animation, type Attrs, type Group, type LayerStep, type Picture, type Slide } from './model.ts';
 
 /** What an animation says, without the place where it is written. */
 export type Effect = Pick<Animation, 'does' | 'how' | 'color' | 'at'>;
@@ -13,8 +13,8 @@ export function readSign(token: string): Effect | undefined {
   if (said === undefined) return undefined;
   const at: Pick<Effect, 'at'> = click ? { at: [Number(click), Number(rank)] } : {};
   if (!said) return { does: 'appear', how: 'none', ...at };
-  if (said === 'fade' || said === 'zoom') return { does: 'appear', how: said, ...at };
-  if (said === 'hide' || said === 'play') return { does: said, how: 'none', ...at };
+  if (said === 'fade' || said === 'zoom' || said === 'pale') return { does: 'appear', how: said, ...at };
+  if (said === 'hide' || said === 'dim' || said === 'play') return { does: said, how: 'none', ...at };
   return said === 'normal' || isColor(said) ? { does: 'color', how: 'none', color: said, ...at } : undefined;
 }
 
@@ -159,7 +159,7 @@ export function tidy(all: When[]): void {
 export function settle(slide: Slide): void {
   for (const [name, members] of groupsIn(slide)) {
     if (members.length < 2) continue;
-    const shared = members.flatMap(({ attrs }) => attrs.flatMap(({ steps = [] }) => steps.filter(({ does }) => does === 'appear' || does === 'hide')));
+    const shared = members.flatMap(({ attrs }) => attrs.flatMap(({ steps = [] }) => steps.filter(isShowing)));
     shared.forEach((one) => (one.group = name));
     if (shared.length) for (const { attrs } of members) attrs.find((one) => one.group)!.shared = shared;
   }

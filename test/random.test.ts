@@ -19,7 +19,7 @@ const chance = <T>(odds: number, value: T[]): T[] => (random() < odds ? value : 
 const objects = [
   ['Some **text**', 'and more {+}'], ['- a {size=S}', '  - b', '- c'], ['$$ x $$ {w=40}'], ['$$', 'a', '$$'], ['$$ open'], ['![](a (1).svg) {at=5,5} ![](b.mp4)', '@ show A'],
   ['| a | b |', '|---|--:|', '| 1 | 2 |'], ['### Heading'], ['<div>', 'x'], ['% comment'], ['<!--', '## hidden', '-->'], ['{at=50,50}', 'free'], ['Place: here'], ['note: spoken', 'twice'], ['cite: one'], ['a {font=mono}'], ['a {color=teal}'], ['___'], ['Title', '___ {w=50 color=teal}'], ['| {at=50,20 h=60 +}'],
-  ['- a [b]{+2:red}', '- c {+1 +3:gray}'], ['![](c.svg) {group=A +fade}', '@2.1 hide B'], ['{group=A}', 'some [words]{red +}'], ['last {group=A +2:hide}'],
+  ['- a [b]{+2:red}', '- c {+1 +3:gray}'], ['![](c.svg) {group=A +fade}', '@2.1 hide B'], ['{group=A}', 'some [words]{red +}'], ['last {group=A +2:hide}'], ['- d {+pale}', '- e [f]{+dim}'], ['pale {+1:pale +2:dim +3}'], ['![](d.svg) {group=A +dim}'],
 ];
 const gap = () => (random() < 0.8 ? [''] : chance(0.5, ['', '']));
 const some = (most: number) => Array.from({ length: any(most) }, () => [...pick(objects), ...gap()]).flat();
@@ -74,7 +74,7 @@ function animations(lines: string[], deck: Deck, index: number, run: Run, others
   const parts = partsOf(lines, slide, [select(deck, lines, line, from)], [start, end], objects.some(({ picture }) => picture?.video) ? [] : ['B', 'C']);
   if (parts.length) {
     const part = pick(parts);
-    const effect = part.inks.length ? pick([{ does: 'appear', how: 'fade' }, { does: 'hide', how: 'none' }, { does: 'color', how: 'none', color: 'teal' }] as const) : ({ does: 'appear', how: 'none' } as const);
+    const effect = part.inks.length ? pick([{ does: 'appear', how: 'fade' }, { does: 'appear', how: 'pale' }, { does: 'dim', how: 'none' }, { does: 'hide', how: 'none' }, { does: 'color', how: 'none', color: 'teal' }] as const) : ({ does: 'appear', how: 'none' } as const);
     const added = animate(lines, deck, index, effect.does === 'color' ? part.inks : part.aims, effect);
     const { said, now } = does(`animate ${part.key}`, added);
     if (part.on !== 'layer') assert.equal(look(added), look(lines), said);

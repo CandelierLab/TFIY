@@ -3,7 +3,7 @@ import { drawingOf, numberSize, sizes, type DrawnName, type Format } from '../co
 import type { Kind } from '../core/select.ts';
 import { layout, mount, roomFor } from '../engine/layout.ts';
 import { close, rewind } from '../engine/video.ts';
-import { act, drawClicks, end, isActing, useClicks } from './clicks.ts';
+import { act, drawClicks, end, isActing, isAnimated, reveal, useClicks } from './clicks.ts';
 import { drawKeys, drawOverlaps, useKeys, type Way } from './keys.ts';
 import type { Can, FromPreview, Labels, Move, Overlaps, PreviewSlide, Target, ToPreview } from './messages.ts';
 import { drawPair, usePair } from './pair.ts';
@@ -92,14 +92,14 @@ function draw(): void {
     hover.hidden = true;
   }
   if (labels) {
-    drawClicks(labels, slide, { clips: slides[current]?.clips ?? [], mine: clips, fixed: looking, another: drawnAt !== current });
+    drawClicks(labels, slide, { clips: slides[current]?.clips ?? [], mine: clips, aims: looking ? [] : aims(), fixed: looking, another: drawnAt !== current });
     drawnAt = current;
     drawBar();
   }
   outline();
 }
 
-const drawBar = () => drawKeys(labels!, { kind, can, ...(name ? { name } : {}) }, isActing() ? 'acting' : looking ? 'looking' : shown ? 'slide' : 'empty');
+const drawBar = () => drawKeys(labels!, { kind, can, ...(name ? { name } : {}), animated: isAnimated() }, isActing() ? 'acting' : looking ? 'looking' : shown ? 'slide' : 'empty');
 
 function fit(): void {
   const [width, height] = sizes[format];
@@ -174,11 +174,15 @@ function aimed({ target, clientX: x, clientY: y, altKey }: Point): HTMLElement {
   const reach = 6;
   const near = [...stage.querySelectorAll<HTMLElement>('.rule')].findLast((one) => {
     const { left, right, top, bottom } = one.getBoundingClientRect();
-    return x > left - reach && x < right + reach && y > top - reach && y < bottom + reach && getComputedStyle(one).pointerEvents !== 'none';
+    return isThere(one) && x > left - reach && x < right + reach && y > top - reach && y < bottom + reach && getComputedStyle(one).pointerEvents !== 'none';
   });
   if (near) return near;
   const top = target as HTMLElement;
-  return top.matches('.cell:empty') ? top : all[0] ?? top;
+  if (top.matches('.cell:empty')) return top;
+  if (all[0]) return all[0];
+  // The place of something that is not there yet is empty.
+  const object = thing(top)?.element;
+  return (object && !isThere(object) && top.closest<HTMLElement>('.cell, .body')) || top;
 }
 
 const isSame = (one: Target, other: Target | undefined) => one.line === other?.line && one.rank === other.rank && one.setting === other.setting;
@@ -189,6 +193,13 @@ const drawnOf = (target: Target): HTMLElement | undefined => {
   const element = elementOf(target) ?? undefined;
   return thing(element)?.element ?? element;
 };
+
+/** Not when all of it waits for a click, nor when a click took it away. */
+const isThere = (element: HTMLElement) => !element.closest('.waiting') && (!element.querySelector('.waiting') || marksOf(element, true).length > 0);
+/** The item that the commands are about. */
+const itemHere = () => (item === undefined || looking ? undefined : slide?.querySelector<HTMLElement>(`:is(li, tr)[data-line="${item}"]`)) ?? undefined;
+/** Where what is selected is drawn. */
+const aims = () => [...chosen.map(drawnOf), itemHere()].filter((one) => one !== undefined);
 
 /** An object, and those of its group. */
 function together(target: Target): Target[] {
@@ -206,7 +217,7 @@ function pile(x: number, y: number): HTMLElement[] {
   const found = new Map<HTMLElement, HTMLElement>();
   for (const one of document.elementsFromPoint(x, y) as HTMLElement[]) {
     const object = stage.contains(one) ? thing(one)?.element ?? one.closest<HTMLElement>('h2[data-line]') : undefined;
-    if (object && !found.has(object)) found.set(object, one);
+    if (object && !found.has(object) && isThere(object)) found.set(object, one);
   }
   const reach = 3;
   const isSeen = (object: HTMLElement) => marksOf(object).some(({ left, right, top, bottom }) => x > left - reach && x < right + reach && y > top - reach && y < bottom + reach);
@@ -239,8 +250,8 @@ function elementOf({ line, rank, setting }: Target): HTMLElement | null | undefi
 
 // ---------------------------------------------------------------- what is over what
 
-/** Where something is really drawn: each line of a text, each picture. Not the pictures of a text, that are objects too. */
-function marksOf(element: HTMLElement): DOMRect[] {
+/** Where something is really drawn: each line of a text, each picture. Not the pictures of a text, that are objects too. `now`: without what is not there. */
+function marksOf(element: HTMLElement, now = false): DOMRect[] {
   const drawn = '[data-pic], img, video, canvas, table, .rule, .html, .face';
   if (element.matches(drawn)) return [element.getBoundingClientRect()];
   const whole = element.matches('.free, .raised, [data-setting]');
@@ -248,7 +259,7 @@ function marksOf(element: HTMLElement): DOMRect[] {
   const range = document.createRange();
   const walk = (node: Node): void => {
     if (node instanceof Element) {
-      if (node.matches('.katex-mathml') || (!whole && node.matches('[data-pic]'))) return;
+      if (node.matches(now ? '.katex-mathml, .waiting' : '.katex-mathml') || (!whole && node.matches('[data-pic]'))) return;
       if (node.matches(drawn)) marks.push(node.getBoundingClientRect());
       else node.childNodes.forEach(walk);
     } else if (node.nodeValue?.trim()) {
@@ -286,7 +297,7 @@ function stacked(): { layers: Layer[]; targets: Target[]; mine: number; others: 
     const level = levels[0] ?? 0;
     return { z: Math.floor(level / 2), free: level % 2 !== 0, fixed: one.matches('h2') };
   });
-  const marks = all.map(marksOf);
+  const marks = all.map((one) => marksOf(one));
   const meets = (a: number, b: number) => marks[a]!.some((one) => marks[b]!.some((other) => meet(one, other)));
   const others = [...all.keys()].filter((k) => k !== mine && meets(k, mine));
   return { layers, targets: [...found.values()], mine, others, inside: others.filter((k) => all[mine]!.contains(all[k]!)), meets };
@@ -431,7 +442,7 @@ function outline(): void {
 }
 
 function outlineSelected(): void {
-  const all = looking ? [] : chosen.flatMap((one) => drawnOf(one) ?? []);
+  const all = looking ? [] : chosen.flatMap((one) => drawnOf(one) ?? []).filter(isThere);
   const [first] = all;
   const several = all.length > 1;
   const frame = (name: string, ...elements: HTMLElement[]) => {
@@ -441,8 +452,8 @@ function outlineSelected(): void {
     return one;
   };
   const others = chosen.length === 1 ? together(chosen[0]!).slice(1).flatMap((one) => drawnOf(one) ?? []) : [];
-  const line = item === undefined || looking ? null : slide?.querySelector<HTMLElement>(`:is(li, tr)[data-line="${item}"]`);
-  each.replaceChildren(...(several ? all.map((one) => frame('one', one)) : []), ...(first && others.length ? [frame('whole', first, ...others)] : []), ...(line ? [frame('item', line)] : []));
+  const line = itemHere();
+  each.replaceChildren(...(several ? all.map((one) => frame('one', one)) : []), ...(first && others.length ? [frame('whole', first, ...others)] : []), ...(line && isThere(line) ? [frame('item', line)] : []));
   document.body.classList.toggle('numbering', chosen[0]?.setting === 'numbers');
   box.hidden = !first;
   if (!first) return;
@@ -640,7 +651,7 @@ function caught({ left, right, top, bottom }: DOMRect): Target[] {
   const near = 4;
   return (slides[current]?.objects ?? []).map(({ group: _, ...one }) => one).filter((one) => {
     const element = drawnOf(one);
-    const marks = element ? marksOf(element) : [];
+    const marks = element && isThere(element) ? marksOf(element) : [];
     return marks.length > 0 && marks.every((mark) => mark.left > left - near && mark.right < right + near && mark.top > top - near && mark.bottom < bottom + near);
   });
 }
@@ -686,6 +697,7 @@ let late: (() => void)[] | undefined;
 function nudge(way: Way, fine: boolean): void {
   if (late) return void late.push(() => nudge(way, fine));
   if (!nudged) {
+    reveal();
     const held = hold(chosen);
     if (!held.length) return;
     const [width, height] = sizes[format];
@@ -931,6 +943,7 @@ function wordAt(element: HTMLElement, { clientX, clientY }: MouseEvent): [text: 
 addEventListener('message', ({ data }: MessageEvent<ToPreview>) => {
   if (data.type === 'stack') return stack(data.way);
   if (data.type === 'free') {
+    reveal();
     const found = single();
     if (!found) return;
     const { target, element, length } = lift(found);
@@ -973,14 +986,14 @@ addEventListener('message', ({ data }: MessageEvent<ToPreview>) => {
   if (data.type === 'deck') resume();
 });
 
-function go(by: number, last = false): void {
+function go(by: number): void {
   const index = next(by);
-  if (!looking && index !== undefined) send({ type: 'slide', index, last });
+  if (!looking && index !== undefined) send({ type: 'slide', index });
 }
 
-// ---------------------------------------------------------------- the arrows
+// ---------------------------------------------------------------- from an object to another, with the keys
 
-/** Something that the arrows can reach: an object, or a container still empty. */
+/** Something that Tab can reach: an object, or a container still empty. */
 interface Stop {
   go: () => void;
   target?: Target;
@@ -1016,19 +1029,22 @@ function take(targets: Target[]): void {
   [chosen, name, item] = [targets, undefined, undefined];
 }
 
-/** Goes to the object after, or before. Above the first one and below the last one, there is another slide. */
-function move(by: 1 | -1): void {
+/** Goes to the object after, or before. Returns false if there is none. */
+function move(by: 1 | -1): boolean {
   const all = stops();
   const isHere = ({ target, path }: Stop) => (chosen.length ? !!target && chosen.some((one) => (one.setting ? target.setting === one.setting : isSame(one, target))) : path !== undefined && path === cell);
   const from = by > 0 ? all.findLastIndex(isHere) : all.findIndex(isHere);
   // A title that is not shown is above everything.
   const found = from >= 0 ? all[from + by] : chosen.length && by < 0 ? undefined : by > 0 ? all[0] : all.at(-1);
-  if (found) found.go();
-  else go(by, by < 0);
+  found?.go();
+  return !!found;
 }
 
 /** The length of each selected picture or line, in %, as `w` or `h` would say it. */
-const drawn = (): (number | null)[] => chosen.map((one) => drawnLength(thing(elementOf(one))) ?? null);
+function drawn(): (number | null)[] {
+  reveal();
+  return chosen.map((one) => drawnLength(thing(elementOf(one))) ?? null);
+}
 function drawnLength(found: Thing | undefined): number | undefined {
   if (!found || !slide || !(found.picture || isRule(found.element))) return undefined;
   const { element, picture } = found;
@@ -1060,6 +1076,7 @@ addEventListener('keydown', (event) => {
 useKeys({ send, move, go, nudge, settle, stack, drawn, act, stop: () => end(true), isBusy: () => tracking });
 useClicks({
   send,
+  isThere,
   changed: () => {
     document.body.classList.toggle('acting', isActing());
     hover.hidden = true;

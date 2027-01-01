@@ -192,7 +192,7 @@ They go between braces at the end of a line, separated by spaces: `![](figure.sv
 
 | On | Attribute | Effect |
 | --- | --- | --- |
-| any object | `+`, `+fade`, `+zoom`, `+hide` | appears or disappears on click: see [Animations](#animations) |
+| any object | `+`, `+fade`, `+zoom`, `+pale`, `+dim`, `+hide` | appears, turns pale or disappears on click: see [Animations](#animations) |
 | | `w=45` | width, in % |
 | | `at=50,15` | placed by hand: left and top, in % of the slide. `w` is then in % of the slide |
 | | `z=1`, `z=-1` | over the others, under them: see [Overlaps](#overlaps) |
@@ -225,6 +225,8 @@ A `+` between braces is something that happens on a click: at the end of a line 
 | --- | --- |
 | `+` | appears |
 | `+fade`, `+zoom` | appears progressively, or growing |
+| `+pale` | is there from the start, but pale until the click |
+| `+dim` | turns pale. After it, `+` makes it as it was |
 | `+hide` | disappears |
 | `+crimson`, `+#c03` | turns to this color. `+normal`: back to its own |
 
@@ -255,7 +257,7 @@ In VS Code, there is no need to write these numbers: the list of clicks, under t
 
 ### Groups
 
-Objects with the same `group=` move together in the preview, and appear together. What makes them appear or disappear is written once, on one of them. A color is only for the object where it is written.
+Objects with the same `group=` move together in the preview, and appear together. What makes them appear, turn pale or disappear is written once, on one of them. A color is only for the object where it is written.
 
 ```tfiy
 ## Setup
@@ -304,8 +306,9 @@ In VS Code, Escape goes from the text to the slide in the preview, and Enter bac
 | `T`, `I`, `E`, `L` | add a text, an image, an equation, a line (`Shift+L`: a vertical one) |
 | `S` | split the container |
 | `N` | new slide |
-| up, down | choose another object, in the order of the text. Above the first one or below the last one: another slide |
 | left, right | slide before, slide after |
+| up, down | the animations of the slide, one click before or after. After the last one, the start again. To select or change something that is not there yet shows it |
+| `Tab`, `Shift+Tab` | choose the next object, or the one before, in the order of the text |
 | `Ctrl`+arrows | move the object, by 1 %. With `Shift` too, by 0.1 % |
 | `+`, `-` | larger, smaller |
 | `C` | color, then a digit |
